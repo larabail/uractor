@@ -1,0 +1,396 @@
+/* YOUR STYLES HERE */
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: black;
+    padding-bottom: 100px;
+}
+
+#menu {
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+}
+
+.menu-item{
+    font-size: 14px;
+    color: white;
+    margin: 0px 10px;
+    text-decoration: none;
+}
+
+#actor_photo {
+    width: 200px;
+    border-radius: 100px;
+    padding-bottom: 20px;
+}
+
+.aimg {
+    width: 100px;
+    padding-right: 20px;
+    padding-left: 20px;
+    border-radius: 100px;
+    padding-bottom: 20px;
+}
+
+#actor_name {
+    color: white;
+}
+
+#movies {
+    width: 100%;
+    text-align: left;
+}
+
+#movie {
+    color: white;
+}
+
+.actor {
+    text-align: center;
+}
+
+.menu-item:hover {
+    text-decoration: underline;
+}
+
+#profile-pic{
+    height: 100px;
+    border-radius: 16px;
+}
+
+#profile-pic:hover{
+    box-shadow: 0px 0px 5px #C2C2C2;
+}
+
+#store-link{
+    margin-right: auto;
+}
+
+#search{
+    margin-top: 120px;
+    text-align: center;
+}
+
+#main-logo{
+    width: 600px;
+}
+
+#search-bar{
+    height: 34px;
+    font-size: 17px;
+    border-radius: 17px;
+
+    border: 1px solid #C2C2C2;
+    width: 90%;
+    max-width: 500px;
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-top: 30px;
+}
+
+#search-bar:hover,
+#search-bar:focus{
+    box-shadow: 0px 0px 5px #C2C2C2;
+}
+
+#search-buttons{
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.search-button{
+    margin: 8px;
+    padding: 8px 15px;
+    cursor: pointer;
+
+    background-color: #f8f9fa;
+    border: 1px solid #4b4b4b;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.search-button:hover{
+    box-shadow: 0px 0px 5px #C2C2C2;
+}
+
+#instructions{
+    color: white;
+    font-size: 14px;
+}
+
+#movies_table {
+    font-family: Arial, Helvetica, sans-serif;
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  #movies_table td, #customers th {
+    border: 0px solid #ddd;
+    text-align: center;
+    color: white;
+    padding: 8px;
+  }
+  
+  #movies_table tr:nth-child{
+    background-color: #6c6c6c;
+    text-align: center;
+}
+  
+  #movies_table tr:hover {background-color: rgb(62, 65, 88);}
+  
+  #movies_table th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 10px;
+    border: 0px solid #ddd;
+    padding-right: 10px;
+    text-align: center;
+    background-color: #0444aa;
+    color: white;
+  }
+
+  #review {
+    text-align: center;
+    padding:10px;
+  }
+
+  .review_label {
+    width: 100%;
+    font-size: large;
+    padding: 12px 20px;
+    margin: 8px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: white;
+  }
+
+  .review_input {
+    width: 100%;
+    height: 50px;
+    padding: 12px 20px;
+    margin: 8px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+  .review_button {
+    width: 100%;
+    background-color: #4CAF50;
+    font-size: 14pt;
+    color: white;
+    padding: 14px 20px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #oscars {
+    text-align: center;
+  }
+  #oscar {
+    width: 20px;
+  }
+
+  #all_actors {
+    text-align: center;
+    width: 100%;
+
+  }
+
+  .actor_name {
+    padding: 10px;
+  }
+
+  .pop_actors {
+    
+    float: left;
+    width: 100px;
+  }
+
+  #provider {
+    height: 40px;
+    margin-left: 5px;
+    margin-right: 5px;
+  }
+#tagline {
+    color: white;
+}
+
+#genres {
+    color: white;
+}
+
+#providers {
+  text-align: center;
+    margin-left: 20px;
+    padding: 10px;
+}
+
+#watched {
+    text-align: center;
+    color: white;
+    background-color: red;
+    border-radius: 17px;
+    padding: 5px;
+    margin-bottom: 10px;
+}
+
+#status {
+  color: white;
+  background-color: red;
+  border-radius: 17px;
+  width: 25%;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+#status2 {
+  color: white;
+  background-color: green;
+  border-radius: 17px;
+  width: 25%;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+#status3 {
+  color: white;
+  background-color: grey;
+  border-radius: 17px;
+  width: 25%;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+#back_button {
+  border-radius: 17px;
+  margin-top: 20px;
+  margin-left: 80px;
+  padding: 5px;
+  color: white;
+  background-color: black;
+  cursor: pointer;
+  border: solid white;
+}
+
+#back_button:hover {
+  border: white solid;
+}
+
+#cast_character {
+  color: white;
+  font-size: 14px;
+}
+
+#cast_name {
+  color: white;
+}
+
+.cast_photo {
+  width: 90px;
+  border-radius: 37px;
+  border: solid black;
+  cursor: pointer;
+}
+
+.cast_photo:hover {
+  border: solid white;  
+}
+
+/* Three image containers (use 25% for four, and 50% for two, etc) */
+.column {
+  float: left;
+  width: 15%;
+  height: 30%;
+  padding: 5px;
+  text-align: center;
+}
+
+/* Clear floats after image containers */
+.row::after {
+  content: "";
+  clear: both;
+  display: table;
+}
+
+#cast {
+  padding-left: 100px;
+  padding-right: 100px;
+  padding-top: 10px;
+  padding-bottom: 50px;
+  text-align: center;
+}
+#trailer {
+  padding-left: 100px;
+  padding-right: 100px;
+  padding-bottom: 10px;
+  text-align: center;
+}
+
+#watch-button {
+  text-align: center;
+  color: white;
+  background-color: green;
+  border-radius: 17px;
+  padding: 5px;
+  margin-bottom: 10px;
+}
+
+#w {
+  background-color: transparent;
+  border: none;
+  color: white;
+}
+
+#video {
+  text-align: center;
+  border-radius: 20px;
+}
+
+#information {
+  text-align: center;
+  width: 100%;
+}
+
+#rating {
+  color: yellow;
+  font-size: 20px;
+  border: solid yellow;
+  width: fit-content;
+  background-color: black;
+  margin-bottom: 20px;
+}
+
+#year {
+  color: rgb(203, 153, 53);
+  font-size: 20px;
+  border: solid rgb(203, 153, 53);
+  width: fit-content;
+  background-color: black;
+  margin-bottom: 20px;
+}
+
+#languages {
+  color: rgb(136, 90, 222);
+  font-size: 20px;
+  border: solid rgb(136, 90, 222);
+  width: fit-content;
+  background-color: black;
+  margin-bottom: 20px;
+}
+
+
+#runtime {
+  color: rgb(53, 198, 203);
+  font-size: 20px;
+  border: solid rgb(53, 198, 203);
+  width: fit-content;
+  background-color: black;
+  margin-bottom: 20px;
+}

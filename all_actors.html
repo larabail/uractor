@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>UrActor</title>
+    <link rel="stylesheet" type="text/css" href="css/filters2.css" />
+    <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
+    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link href="http://fonts.cdnfonts.com/css/glacial-indifference-2" rel="stylesheet">
+    <link rel="icon" href="round_logo.png" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&family=Sen:wght@400;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
+</head>
+
+<body style="padding-bottom: 30px; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/main_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    <div class="content">
+        <div class="tool-bar">
+            <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                margin: 10px;
+                float: left;
+                cursor: pointer;" /></a>
+            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+            <a style="color: white;" href="all_actors.html">
+                <p class="tool-bar-link" style="float:right">Searched Actors</p>
+            </a>
+            <a style="color: white;" href="download.html">
+                <p class="tool-bar-link" style="float:right">Download</p>
+            </a>
+        </div>
+        <div style="margin-top: 100px;" id="content"></div>
+        <div class="actor">
+            <h1 id="actor_name">All People</h1>
+            <button onClick="recommendation()" id="recommendation">Random Recommendation</button>
+        </div>
+        <div id="all_actors" style="margin-top: 10px; padding-bottom: 100px;"></div>
+    </div>
+    
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
+    <script>
+        var config = {
+            apiKey: "***REMOVED***",
+            authDomain: "actordb-cf981.firebaseapp.com",
+            projectId: "actordb-cf981",
+            databaseURL: "https://actordb-cf981.firebaseio.com",
+            appId: "1:805906181872:web:8e901fcfe70720ec0d9c35",
+        };
+
+        firebase.initializeApp(config);
+        const db = firebase.firestore();
+        db.settings({ timestampsInSnapshots: true });
+        db.collection("Actors").get().then(snapshot => {
+            data3 = snapshot.docs;
+            data3.forEach(doc => {
+                if (doc.id == "actors") {
+                    sessionStorage.actors_added = (doc.data()["added"]);
+                }
+            });
+            load()
+        });
+    </script>
+    <script>
+        api_key = "https://api.themoviedb.org/3/person/popular?api_key=***REMOVED***"
+        const img_link = 'https://image.tmdb.org/t/p/w500/'
+
+        function load() {
+            r = fetch(api_key).then((r) => r.json())
+                .then((d) => {
+                    ids = []
+                    html = document.getElementById('all_actors').innerHTML;
+                    for (actor in d.results) {
+                        if (d.results[actor]["profile_path"] != null) {
+                            profile_photo = img_link + d.results[actor]["profile_path"]
+                        } else {
+                            profile_photo = "src/question_mark.png"
+                        }
+                        
+                        name = d.results[actor]["name"]
+                        id = d.results[actor]["id"]
+                        id = id.toString()
+                        ids.push(id)
+                        sessionStorage.ids = ids
+                        actors_added = sessionStorage.actors_added;
+                        if (!(actors_added.includes(id))) {
+                            var userDoc = db.collection('Actors').doc("actors");
+                            userDoc.update({ 'added': firebase.firestore.FieldValue.arrayUnion(id) })
+                        }
+                    }
+                    loadMore()
+                });
+        }
+
+        function recommendation() {
+            actors_added = sessionStorage.actors_added.split(',');
+            sessionStorage.recommendation = actors_added[parseInt(Math.random() * actors_added.length)]
+            window.open("recommendation.html", "_self")
+        }
+
+        function more() {
+            ids = sessionStorage.ids
+            ids = ids.split(',')
+            ids = ids.slice(101, ids.length)
+            sessionStorage.ids = ids
+            loadPage(ids.slice(0, 100))
+        }
+        const api_key_actor = "?api_key=***REMOVED***"
+        const link = "https://api.themoviedb.org/3/person/"
+
+        function loadMore() {
+            ids = sessionStorage.ids.split(',');
+            actors_added = sessionStorage.actors_added.split(',');
+            for (actor in actors_added) {
+                if (!(ids.includes(actors_added[actor])) && actors_added[actor] != '') {
+                    ids.push(actors_added[actor])
+                }
+            }
+            sessionStorage.ids = ids;
+            loadPage(ids.slice(0, 100))
+        }
+
+        function loadHTML(html) {
+            const actors_div = document.getElementById('all_actors')
+            if (sessionStorage.ids.split(',').length > 100) {
+                html += `</div><div class="actor" style="padding-left:0px"><button id="surprise" onClick="more()">Load More</button></div>`
+            }
+            actors_div.innerHTML = html
+        }
+        function loadPage(ids) {
+            for (id in ids) {
+                r = fetch(link + ids[id] + api_key_actor).then((r) => r.json())
+                    .then((d) => {
+                        id2 = d['id'];
+                        if (d["profile_path"] != null) {
+                            profile_photo = img_link + d['profile_path']
+                        } else {
+                            profile_photo = "src/question_mark.png"
+                        }
+                        actors_added = sessionStorage.actors_added.split(',');
+                        if (!(actors_added.includes(id2))) {
+                            html += `<a href='#' taget="_self" onClick="handleChange(${id2})"><img class="aimg" src="${profile_photo}"/></a>`;
+                        }
+                        loadHTML(html)
+                    });
+            }
+        }
+
+        function handleChange(id) {
+            const api_key_actor = "?api_key=***REMOVED***"
+            const link = "https://api.themoviedb.org/3/person/"
+            response = fetch(link + id + api_key_actor).then((response) => response.json())
+                .then((data) => {
+                    sessionStorage.data = JSON.stringify(data);
+                    window.open('actors.html', "_self");
+                });
+        }
+
+    </script>
+</body>
+
+</html>

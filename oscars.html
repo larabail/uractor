@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>UrActor</title>
+    <link rel="stylesheet" type="text/css" href="css/filters2.css" />
+    <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
+    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="icon" href="round_logo.png" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&family=Sen:wght@400;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
+</head>
+
+<body style="padding-bottom: 100px; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/oscars_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+
+    <script>
+        function readTextFile(file, callback) {
+            var rawFile = new XMLHttpRequest();
+            rawFile.overrideMimeType("application/json");
+            rawFile.open("GET", file, true);
+            rawFile.onreadystatechange = function () {
+                if (rawFile.readyState === 4 && rawFile.status == "200") {
+                    callback(rawFile.responseText);
+                }
+            }
+            rawFile.send(null);
+        }
+    </script>
+    <script>
+        const link = "https://api.themoviedb.org/3/person/"
+        const api_key_actor = "?api_key=***REMOVED***"
+        const search_by_name = 'https://api.themoviedb.org/3/search/person?api_key=***REMOVED***&query='
+        const img = 'https://image.tmdb.org/t/p/w500/'
+
+        readTextFile("oscars.json", function (text) {
+            var oscars = JSON.parse(text);
+            html = `<div id="all_actors">`
+            for (person in oscars) {
+                name = person.replace(" ", "+")
+                try {
+                    response = fetch(search_by_name + name).then((response) => response.json())
+                        .then((data) => {
+                            try {
+                                actors_with_oscars = [];
+                                complete_link_actor = (link + data['results'][0]['id'].toString() + api_key_actor);
+                                response2 = fetch(complete_link_actor).then((response2) => response2.json())
+                                    .then((data2) => {
+                                        if (Object.keys(oscars).includes(data2['name'])) {
+                                            department = data2['known_for_department']
+                                            id = data2['id'].toString()
+                                            photo = img + data2['profile_path']
+                                            if (!actors_with_oscars.includes([id, photo, department]) && data2['profile_path'] != null && (department == 'Acting' || department == "Directing")) {
+                                                actors_with_oscars.push([id, photo, department]);
+                                            }
+                                        }
+                                        load();
+                                    });
+                            } catch {
+                                //pass
+                            }
+                        });
+                } catch {
+                    //pass
+                }
+            }
+        });
+
+        function handleChange(id) {
+            const api_key_actor = "?api_key=***REMOVED***"
+            const link = "https://api.themoviedb.org/3/person/"
+            response = fetch(link + id + api_key_actor).then((response) => response.json())
+                .then((data) => {
+                    sessionStorage.data = JSON.stringify(data);
+                    window.open('actors.html', "_self");
+                });
+        }
+
+        function more() {
+            actors_with_oscars = actors_with_oscars.slice(100, actors_with_oscars.length);
+            load();
+        }
+
+        function load() {
+            html = `<div class="content" style="padding-bottom: 100px">
+                        <div class="tool-bar">
+                            <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                                margin: 10px;
+                                float: left;
+                                cursor: pointer;" /></a>
+                            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+                            <a style="color: white;" href="all_actors.html">
+                                <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                            </a>
+                            <a style="color: white;" href="download.html">
+                                <p class="tool-bar-link" style="float:right">Download</p>
+                            </a>
+                        </div>
+                        <div class="actor">
+                            <h1 id="actor_name">Actor and Director Oscars Winners</h1>
+                        </div>`
+            html += `<div id="all_actors">`
+            temp_actors = actors_with_oscars.slice(0, 100)
+            for (actor in temp_actors) {
+                department = temp_actors[actor][2]
+                photo = temp_actors[actor][1]
+                id_actor = temp_actors[actor][0]
+                if (department == "Acting") {
+                    html += `<a onClick="handleChange(${id_actor})"><img class="aimg" src="${photo}"/></a>`;
+                } else {
+                    html += `<a onClick="handleChange2(${id_actor})"><img class="aimg" src="${photo}"/></a>`
+                }
+            }
+            html += `</div>`
+            if (actors_with_oscars.length > 100) {
+                html += `<div class="actor"><button id="surprise" onClick="more()">Load More</button></div>`
+            }
+            html += `</div>`
+            document.body.innerHTML = html
+        }
+
+        function handleChange2(id) {
+            const api_key_actor = "?api_key=***REMOVED***"
+            const link = "https://api.themoviedb.org/3/person/"
+            response = fetch(link + id + api_key_actor).then((response) => response.json())
+                .then((data) => {
+                    sessionStorage.data2 = JSON.stringify(data);
+                    window.open('director_result.html', "_self");
+                });
+        }
+    </script>
+</body>
+
+</html>

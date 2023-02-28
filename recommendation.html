@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>UrActor</title>
+    <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
+    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="icon" href="round_logo.png" />
+</head>
+
+<body
+    style="font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/recommendation_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+</body>>
+<div><a href="all_actors.html"><button id="back_button">Back</button></a>
+    <div class="actor">
+        <h1 id="actor_name">Random Recommendation</h1>
+    </div>
+    <script>
+        const api_key_actor = "?api_key=***REMOVED***"
+        const link = "https://api.themoviedb.org/3/person/"
+        const img = 'https://image.tmdb.org/t/p/w500/'
+
+        function loadActor(id) {
+            const api_key_actor = "?api_key=***REMOVED***"
+            const link = "https://api.themoviedb.org/3/person/"
+            response = fetch(link + id + api_key_actor).then((response) => response.json())
+                .then((data) => {
+                    sessionStorage.data = JSON.stringify(data);
+                    window.open('actors.html', "_self");
+                });
+        }
+
+        recommendation = sessionStorage.recommendation;
+        r = fetch(link + recommendation + api_key_actor).then((r) => r.json())
+            .then((d) => {
+                profile_picture = img + d['profile_path']
+                id = d['id']
+                name = d['name']
+                html = `<a onClick="loadActor(${id})"><div class="actor"><img id="actor_photo" src="${profile_picture}"/><h1 id="actor_name">${name}</h1></div></a>`
+                document.body.innerHTML += html;
+            });
+    </script>
+    </body>
+
+</html>

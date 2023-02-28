@@ -1,0 +1,149 @@
+<html>
+
+<head>
+    <title>UrActor</title>
+    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link href="http://fonts.cdnfonts.com/css/glacial-indifference-2" rel="stylesheet">
+    <link rel="icon" href="round_logo.png" />
+</head>
+
+<body
+    style="overflow:hidden; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/profile_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    <div class="content">
+        <div class="tool-bar">
+            <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                margin: 10px;
+                float: left;
+                cursor: pointer;" /></a>
+            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+            <a style="color: white;" href="all_actors.html">
+                <p class="tool-bar-link" style="float:right">Searched Actors</p>
+            </a>
+            <a style="color: white;" href="download.html">
+                <p class="tool-bar-link" style="float:right">Download</p>
+            </a>
+        </div>
+        <div style="margin-top: 100px; padding-left:0px" id="content"></div>
+        <button id="logout-button" onclick="logout()">Logout</button>
+        <div>
+            <div class="profile-section" onclick="openWindow('seen.html')"
+                style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/seen_background_profile.png');background-position:center;background-size:cover">
+                <h1 style="padding-top:110px">Seen Movies</h1>
+            </div>
+            <div class="profile-section" onclick="openWindow('playlists.html')"
+                style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/watchlist_background_profile.png');background-position:center;background-size:cover">
+                <h1 style="padding-top:110px">Your Lists</h1>
+            </div>
+            <div class="profile-section" onclick="openWindow('favourites.html')"
+                style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/favorites_background_profile.png');background-position:center;background-size:cover">
+                <h1 style="padding-top:110px">Favorites</h1>
+            </div>
+        </div>
+
+        <div style="height: 100px;">
+
+        </div>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
+    <!--FIREBASE CODE-->
+    <script>
+        // style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(src/background.jpg);background-size:cover"
+        var config = {
+            apiKey: "***REMOVED***",
+            authDomain: "actordb-cf981.firebaseapp.com",
+            projectId: "actordb-cf981",
+            authDomain: "actordb-cf981.firebaseapp.com",
+            databaseURL: "https://actordb-cf981.firebaseio.com",
+            appId: "1:805906181872:web:8e901fcfe70720ec0d9c35",
+        };
+
+        firebase.initializeApp(config);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        db.settings({ timestampsInSnapshots: true });
+    </script>
+    <script>
+        userId = "";
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                sessionStorage.userID = user['uid']
+                userId = user['uid']
+                sessionStorage.email = (user['email'])
+            }
+            loadMain()
+        });
+
+        function loadMainHtml(html) {
+            document.getElementById('content').innerHTML += html
+            options = document.getElementById('countries').getElementsByTagName('option');
+            for (option in options) {
+                if ((options[option].value) == country) {
+                    options[option].selected = 'selected';
+                }
+            }
+        }
+
+        const countries_link = "https://api.themoviedb.org/3/configuration/countries?api_key=***REMOVED***"
+
+        country = ""
+
+        function updateCountry(element) {
+            uid = sessionStorage.userID
+            var userDoc = db.collection(uid).doc("Country");
+            userDoc.update({ 'Country': element.value })
+        }
+
+        function loadMain() {
+            auth.onAuthStateChanged(user => {
+                email = sessionStorage.email
+                if (user) {
+                    sessionStorage.userID = (user['uid']);
+                    db.collection(user["uid"]).get().then(snapshot => {
+                        data3 = snapshot.docs;
+                        data3.forEach(doc => {
+                            if (doc.id == "Country") {
+                                country = doc.data()['Country']
+                            }
+                        });
+                    });
+                    db.collection(user["uid"]).get().then(snapshot => {
+                        if (!snapshot) {
+                            window.open('unregistered.html', '_self');
+                        } else {
+                            html = `
+                                <h1>Welcome ${email}!</h1>
+                                <label for="countries">Country you stream in</label>
+                                <select name="countries" id="countries" style="padding:10px; border-radius:20px; background-color: rgba(0, 0, 0, 1); color:white " onchange="updateCountry(this)">`
+                            response = fetch(countries_link).then((response) => response.json()).then((data) => {
+                                for (country2 in data) {
+                                    html += `<option value="${data[country2]['iso_3166_1']}">${data[country2]['english_name']}</option>`
+                                }
+                                html += `</select>`;
+                                loadMainHtml(html)
+                            });
+                        }
+                    });
+
+                } else {
+                    window.open('unregistered.html', '_self');
+                }
+            });
+        }
+        function openWindow(name) {
+            window.open(name, '_self')
+        }
+        function logout() {
+            firebase.auth().signOut().then(function () {
+                print("logged out")
+            }, function (error) {
+                // An error happened.
+            });
+            window.open('unregistered.html', '_self')
+        }
+    </script>
+</body>
+
+</html>

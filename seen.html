@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>UrActor</title>
+    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/filters2.css" />
+    <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
+    <link rel="icon" href="round_logo.png" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&family=Sen:wght@400;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
+</head>
+
+<body
+    style="padding-right: 0px; margin-bottom: 0px; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/seen_background_profile.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    <div class="tool-bar" id="tool-bar">
+        <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
+        <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+        <a style="color: white;" href="all_actors.html">
+            <p class="tool-bar-link" style="float:right">Searched Actors</p>
+        </a>
+        <a style="color: white;" href="download.html">
+            <p class="tool-bar-link" style="float:right">Download</p>
+        </a>
+    </div>
+    <div style="text-align: center; color: white; width: 100%">
+        <h1 style="margin-top: 100px;">Seen</h1>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
+    <script>
+        ids = ""
+        movies_ids = []
+
+        function more(total_number) {
+            ids = ids.split(',')
+            lookForMovies(ids, total_number)
+        }
+
+        function load(html, total_number) {
+            document.body.innerHTML = `
+            <div class="tool-bar" id="tool-bar">
+                <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
+                <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+                <a style="color: white;" href="all_actors.html">
+                    <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                </a>
+                <a style="color: white;" href="download.html">
+                    <p class="tool-bar-link" style="float:right">Download</p>
+                </a>
+            </div>
+            <div style="text-align: center; color: white; width: 100%;">
+            <h1 style="margin-top: 100px;">Seen</h1>
+            <h3>Total Movies Seen: ${total_number}</h3>
+            </div>
+            </br>
+            `
+            document.body.innerHTML += html
+            document.body.innerHTML += `</div>`
+            if (movies_ids.length > 0) {
+                document.body.innerHTML += `<div class="actor" style="padding-left: 0px"><button id="surprise" onClick="more(${total_number})">Load More</button></div>`
+            }
+            ids = ""
+            movie_ids = movies_ids.slice(0, 100)
+            for (id in movie_ids) {
+                ids += `${movie_ids[id]},`
+            }
+        }
+
+        function seeMovie(id) {
+            const api_key_actor = "?api_key=***REMOVED***"
+            const link = "https://api.themoviedb.org/3/movie/"
+            response = fetch(link + id + api_key_actor).then((response) => response.json())
+                .then((data) => {
+                    sessionStorage.movie = JSON.stringify(data);
+                    window.open('movies_result.html', "_self");
+                });
+        }
+
+        function lookForMovies(movie_ids2, total_number) {
+            html = `<div id="all_actors" style="padding-left: 0px">`
+            for (movie in movie_ids2) {
+                response = fetch(link + movies_ids[movie] + api_key_actor).then((response) => response.json())
+                    .then((data) => {
+                        if (data['poster_path'] != null) {
+                            photo = img + data['poster_path']
+                        } else {
+                            photo = "src/question_mark.png"
+                        }
+                        html += `<a onClick="seeMovie(${data['id']})" style="cursor:pointer"><img class="aimg" src="${photo}"/></a>`
+                        load(html, total_number)
+                    });
+            }
+            movies_ids = movies_ids.slice(101, movies_ids.length)
+        }
+
+        const link = "https://api.themoviedb.org/3/movie/"
+        const api_key_actor = "?api_key=***REMOVED***"
+        const img = 'https://image.tmdb.org/t/p/w500/'
+
+        uid = sessionStorage.userID;
+        var config = {
+            apiKey: "***REMOVED***",
+            authDomain: "actordb-cf981.firebaseapp.com",
+            projectId: "actordb-cf981",
+            databaseURL: "https://actordb-cf981.firebaseio.com",
+            appId: "1:805906181872:web:8e901fcfe70720ec0d9c35",
+        };
+        total_number = 0;
+
+        firebase.initializeApp(config);
+        const db = firebase.firestore();
+        db.settings({ timestampsInSnapshots: true });
+        movies_watched = []
+        html = `<div id="all_actors">`
+        db.collection(uid).get().then(snapshot => {
+            data3 = snapshot.docs;
+            data3.forEach(doc => {
+                if (doc.id == "Movies") {
+                    movies_ids = doc.data()["Seen"]
+                    movies_ids = movies_ids.reverse()
+                    total_number = (movies_ids.length);
+                    lookForMovies(movies_ids.slice(0, 100), total_number);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
