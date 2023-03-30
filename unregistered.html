@@ -3,12 +3,11 @@
 <head>
     <title>UrActor</title>
     <link rel="stylesheet" type="text/css" href="css/main.css" />
-    <link href="http://fonts.cdnfonts.com/css/glacial-indifference-2" rel="stylesheet">
     <link rel="icon" href="round_logo.png" />
 </head>
 
 <body
-    style="overflow: hidden; margin: 0; background-color: black; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/main_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    style="overflow: hidden; margin: 0; background-color: black; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/main_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
     <div class="content">
         <div class="tool-bar">
             <a href="unregistered.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
@@ -140,17 +139,17 @@
 
         function searchActor(element) {
             var id = element.value;
-            name = id.replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
             response = fetch(search_by_name + name).then((response) => response.json())
                 .then((data) => {
                     actors = []
                     for (actor2 in data['results']) {
-                        complete_link_actor = (link + data['results'][actor2]['id'].toString() + api_key_actor);
+                        complete_link_actor = (link + data['results'][actor2]['id'].toString() + '-' + data['results'][actor2]['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor);
                         response = fetch(complete_link_actor).then((response) => response.json())
                             .then((data) => {
                                 if (!actors.includes(data)) {
                                     actors.push(data)
-                                    load_profile(actors, "actor_result_unregistered.html")
+                                    load_profile(actors, "actors.html")
                                 }
                             });
                     }
@@ -159,17 +158,17 @@
 
         function searchDirector() {
             var id = director.value;
-            name = id.replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
             response = fetch(search_by_name + name).then((response) => response.json())
                 .then((data) => {
                     actors = []
                     for (actor2 in data['results']) {
-                        complete_link_actor = (link + data['results'][actor2]['id'].toString() + api_key_actor);
+                        complete_link_actor = (link + data['results'][actor2]['id'].toString() + '-' + data['results'][actor2]['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor);
                         response = fetch(complete_link_actor).then((response) => response.json())
                             .then((data) => {
                                 if (!actors.includes(data)) {
                                     actors.push(data)
-                                    load_profile(actors, "director_result_unregistered.html")
+                                    load_profile(actors, "director_result.html")
                                 }
                             });
                     }
@@ -178,7 +177,7 @@
 
         function searchMovie() {
             var id = movie.value;
-            name = id.replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
             response = fetch(search_by_nameMovie + name).then((response) => response.json())
                 .then((data) => {
                     load_movie(data, "movies_result_unregistered.html")
@@ -203,12 +202,12 @@
                 div.style.padding = "10px"
                 div.style.float = "center"
                 if (page == "movies_result_unregistered.html") {
-                    title2 = data.results[movie2]['title'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '')
+                    title2 = data.results[movie2]['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
                     div.innerHTML = `<a onclick="seeMovie(${data.results[movie2]['id']}, '${title2}', '${page}')"><img id="profile-pic" style="cursor:pointer; border:solid black;  border-radius:20px; height:150px" 
                     src="${profile_photo}" class="img1" /></a><a><h3 style="margin-bottom: 0px">
                     ${data.results[movie2]['title']}</h3></a>`;
                 } else {
-                    title2 = data.results[movie2]['name'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '')
+                    title2 = data.results[movie2]['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
                     div.innerHTML = `<a onclick="seeMovie(${data.results[movie2]['id']}, '${title2}', '${page}')"><img id="profile-pic" style="cursor:pointer; border:solid black; border-radius:20px; height:150px" 
                     src="${profile_photo}" class="img1" /></a><a><h3 style="margin-bottom: 10px">
                     ${data.results[movie2]['name']}</h3></a>`;
@@ -245,14 +244,14 @@
             const link = "https://api.themoviedb.org/3/movie/"
             id = id.toString();
             if (page == "movies_result_unregistered.html") {
-                completeLink = link + id + '-' + name.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor
+                completeLink = link + id + '-' + name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
                 response = fetch(completeLink).then((response) => response.json())
                     .then((data) => {
                         sessionStorage.movie = JSON.stringify(data);
                         window.open(page, '_self')
                     });
             } else {
-                completeLink = linkTVSHOW + id + '-' + name.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor
+                completeLink = linkTVSHOW + id + '-' + name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
                 response = fetch(completeLink).then((response) => response.json())
                     .then((data) => {
                         sessionStorage.movie = JSON.stringify(data);
@@ -264,7 +263,7 @@
 
         function searchTvshow() {
             var id = tvshows.value;
-            name = id.replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
             response3 = fetch(search_by_nameTVSHOW + name).then((response3) => response3.json())
                 .then((data) => {
                     load_movie(data, "tvshow_results_unregistered.html")
@@ -275,7 +274,7 @@
         function seePerson(id, name, page) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/person/"
-            completeLink = link + id + '-' + name.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor;
+            completeLink = link + id + '-' + name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor;
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.data = JSON.stringify(data);

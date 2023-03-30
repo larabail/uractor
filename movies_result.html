@@ -25,7 +25,7 @@
         const video = "/videos?api_key=***REMOVED***"
         movie_id_tmdb = data['id']
         movie_id_tmdb = movie_id_tmdb.toString()
-        complete_link_movies = (link2 + data['id'] + '-' + data['title'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor);
+        complete_link_movies = (link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor);
 
         function favorite() {
             favs = sessionStorage.favorites.split(',')
@@ -172,9 +172,9 @@
         }
 
         function load() {
-            watch = (link2 + data['id'] + '-' + data['title'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + watch_providers);
-            cast = link2 + data['id'] + '-' + data['title'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + credits;
-            video2 = link2 + data['id'] + '-' + data['title'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + video
+            watch = (link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + watch_providers);
+            cast = link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + credits;
+            video2 = link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + video
             movies = []
             movies_info = []
             watched = sessionStorage.movies_watched2.split(',');
@@ -218,10 +218,25 @@
                             movie_genres = movie_genres.substring(0, movie_genres.length - 2)
                             overview = data['overview']
                             status = data['status']
-                            html = `<div style="margin-left: 10px; margin-right:10px; margin-top: 10px"><a href="index.html"><button style="cursor:pointer" id="back_button">Home</button></a></div>
-                                <div class="actor" style="padding: 20px;margin-top:10px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${back_drop});background-position:center;background-size:cover">
+                            html = `<div class="tool-bar">
+                                <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                                    margin: 10px;
+                                    float: left;
+                                    cursor: pointer;" /></a>
+                                <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+                                <a style="color: white;" href="all_actors.html">
+                                    <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                                </a>
+                                <a style="color: white;" href="calendar.html">
+                                    <p class="tool-bar-link" style="float:right">Calendar</p>
+                                </a>
+                                <a style="color: white;" href="download.html">
+                                    <p class="tool-bar-link" style="float:right">Download</p>
+                                </a>
+                            </div>
+                                <div class="actor" style="padding: 20px;margin-top:75px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${back_drop});background-position:center;background-size:cover">
                                     <img id="actor_photo" src="${cover}"/><h1 id="actor_name">${title}</h1><h3 id="tagline">${tagline}</h3><p id="genres">${movie_genres}</p><p id="genres">${overview}</p></div></div><div id="providers">`
-                            to_search = title.replace(' ', '-')
+                            to_search = title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
 
                             reviews = (sessionStorage.reviews)
                             try {
@@ -272,7 +287,7 @@
                                             border-radius: 20px"><a onclick = "writeReview(${movie_id_tmdb})"><p style="cursor:pointer">Write a Review</p></a></div>`
                                 }
                             } else {
-                                html += `<div id="watch-button"><button id="w" onClick="markWatched(${data['id']})">MARK AS WATCHED</button></div>`
+                                html += `<div id="watch-button"><button id="w" onClick="markWatched(${data['id']}, '${title}')">MARK AS WATCHED</button></div>`
                             }
                             r = fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9').then((r) => r.json())
                                 .then((de) => {
@@ -295,15 +310,31 @@
                                     }
                                     if (provder_html.length != 0) {
                                         html += `<p id="genres">Where to Watch?</p>`
-                                    }
-                                    for (pro_html in provder_html) {
-                                        html += provder_html[pro_html];
+
+                                        for (pro_html in provder_html) {
+                                            html += provder_html[pro_html];
+                                        }
                                     }
                                     if (provder_html.length == 0) {
                                         html += `<p id="genres">Where to Watch?</p><p id="genres">Not available anywhere at this time</p>`
                                     }
-                                    html += `</div></div>`
-                                    html += `<div id="cast" style="width: 20%; text-align:left; float:left; padding-right:5px; padding-left:150px"><h1 id="actor_name">Director(s):</h1>`
+                                    html += `</div>`
+
+                                    timesSeen = 0;
+                                    if (watched.includes(data['id'].toString())) {
+                                        timesSeen = 1;
+                                    }
+                                    rewatched = sessionStorage.rewatched.split(',');
+                                    for (element in sessionStorage.rewatched.split(',')) {
+                                        if (movie_id_tmdb == rewatched[element].split(';')[0]) {
+                                            rewatchedData = (rewatched[element].split(';'))
+                                            timesSeen = parseInt(rewatchedData[1])
+                                        }
+                                    }
+                                    console.log(timesSeen)
+                                    html += `<div id="information"><p id="genres">Times Seen</p><input style="padding:10px; border-radius:20px; background-color: rgba(0, 0, 0, 1); color:white; text-align:center; font-size:15px" type="number" id="myNumber" min="0" value=${timesSeen} onchange="incrementWatched(this, ${data['id'].toString()})"></div>`
+
+                                    html += `</div><div id="cast" style="width: 20%; text-align:left; float:left; padding-right:5px; padding-left:150px"><h1 id="actor_name">Director(s):</h1>`
                                     response = fetch(cast).then((response) => response.json())
                                         .then((data3) => {
 
@@ -450,6 +481,14 @@
                 });
         }
 
+        function incrementWatched(e, id) {
+            console.log(parseInt(e.value))
+            var userDoc = db.collection(uid).doc("Rewatched");
+            doc = {}
+            doc[id] = parseInt(e.value)
+            userDoc.update(doc);
+        }
+
         function editReview(id) {
             reviews = (sessionStorage.reviews)
             newReviews = []
@@ -476,9 +515,8 @@
                     newReviews.push(reviews[review])
                 }
             }
-            console.log(newReviews, id)
             var userDoc = db.collection(uid).doc("Reviews");
-            
+
             userDoc.update({ 'Seen': newReviews })
             let reviewPopUp = document.getElementById('review-popup');
             reviewPopUp.style.visibility = "visible"
@@ -492,7 +530,6 @@
         function seeAllCast(cast, crew) {
             sessionStorage.cast = cast;
             sessionStorage.crew = crew;
-            console.log(cast, crew)
         }
 
         function submit() {
@@ -513,13 +550,48 @@
             reviewPopUp.style.visibility = "hidden"
         }
 
-        function markWatched(id) {
+        function markWatched(id, title) {
             var userDoc = db.collection(uid).doc("Movies");
             id = id.toString();
             userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(id.toString()) })
             sessionStorage.review_id = id.toString();
             let reviewPopUp = document.getElementById('review-popup');
             reviewPopUp.style.visibility = "visible"
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: 'America/New_York',
+                timeZoneName: 'short'
+            };
+            const date = new Date().toLocaleString('en-US', options).split(',')[0];
+            const month = date.slice(0, 2);
+            const day = date.slice(3, 5);
+            const year = date.slice(6, 10);
+            const today = `${year}-${month}-${day}`;
+            db.collection(uid).get().then(snapshot => {
+                data3 = snapshot.docs;
+                data3.forEach(doc => {
+                    if (doc.id == "Calendar") {
+                        events = (doc.data());
+                        addtoCalendar(id, title, today);
+                    }
+                });
+            });
+        }
+
+        function addtoCalendar(id, title, today) {
+            confirmed = confirm("Did you watch this movie today?")
+            if (confirmed) {
+                const myObject = {};
+                myObject[today] = firebase.firestore.FieldValue.arrayUnion({ 'id': id, 'title': title });
+                var userDoc = db.collection(uid).doc("Calendar");
+                userDoc.update(myObject)
+
+            }
         }
 
         function markUnwathced(id) {
@@ -537,7 +609,7 @@
         }
 
         function loadActor(id, name) {
-            response = fetch(link + id + '-' + name.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor).then((response) => response.json())
+            response = fetch(link + id + '-' + name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.data = JSON.stringify(data);
                     window.open('actors.html', "_self");
@@ -545,12 +617,13 @@
         }
 
         function loadDirector(id, name) {
-            response = fetch(link + id + name.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor).then((response) => response.json())
+            response = fetch(link + id + name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.data = JSON.stringify(data);
                     window.open('director_result.html', "_self");
                 });
         }
+
 
     </script>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
@@ -587,6 +660,13 @@
             data3.forEach(doc => {
                 if (doc.id == "Watchlist") {
                     sessionStorage.watchlist = (doc.data()["Movies"]);
+                }
+                elements = []
+                if (doc.id == "Rewatched") {
+                    for (item in (doc.data())) {
+                        elements.push(`${item};${doc.data()[item]}`);
+                    }
+                    sessionStorage.rewatched = elements;
                 }
             });
         });

@@ -11,7 +11,68 @@
 </head>
 
 <body style="padding-top: 0px; padding-left: 50px; padding-right: 50px; padding-bottom: 10px; margin-bottom: 10px;">
+    <div id="review-popup"
+        style="position:fixed; visibility: hidden; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
+        <div id="review"
+            style="margin-left: 25%; width: 50%; background-color:#1a3869; height:50%; border-radius: 17px; box-shadow:1px 1px 10px white">
+            <h1 id="actor_name2" style="color:white">Add Movie Review</h1>
+            <label class="review_label" for="Opinion">Opinion</label>
+            <input class="review_input" type="text" id="Opinion" name="Opinion"><br>
+            <label class="review_label" for="Rating">Your Rating</label>
+
+            <div class="star-wrapper" style="margin-left: 1%">
+                <a href="#" class="fas fa-star s1" id="s10" onclick="rating_star_function(10)"></a>
+                <a href="#" class="fas fa-star s2" id="s9" onclick="rating_star_function(9)"></a>
+                <a href="#" class="fas fa-star s3" id="s8" onclick="rating_star_function(8)"></a>
+                <a href="#" class="fas fa-star s4" id="s7" onclick="rating_star_function(7)"></a>
+                <a href="#" class="fas fa-star s5" id="s6" onclick="rating_star_function(6)"></a>
+                <a href="#" class="fas fa-star s6" id="s5" onclick="rating_star_function(5)"></a>
+                <a href="#" class="fas fa-star s7" id="s4" onclick="rating_star_function(4)"></a>
+                <a href="#" class="fas fa-star s8" id="s3" onclick="rating_star_function(3)"></a>
+                <a href="#" class="fas fa-star s9" id="s2" onclick="rating_star_function(2)"></a>
+                <a href="#" class="fas fa-star s10" id="s1" onclick="rating_star_function(1)"></a>
+            </div>
+            <input class="review_button" type="submit" value="Submit" onclick="submit()">
+            <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
+        </div>
+    </div>
+    <div class="tool-bar">
+        <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+            margin: 10px;
+            float: left;
+            cursor: pointer;" /></a>
+        <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+        <a style="color: white;" href="all_actors.html">
+            <p class="tool-bar-link" style="float:right">Searched Actors</p>
+        </a>
+        <a style="color: white;" href="calendar.html">
+            <p class="tool-bar-link" style="float:right">Calendar</p>
+        </a>
+        <a style="color: white;" href="download.html">
+            <p class="tool-bar-link" style="float:right">Download</p>
+        </a>
+    </div>
+    <div class="actor" id="movie-backdrop"
+        style="padding: 20px;margin-top:75px;border-radius: 17px;background-position:center;background-size:cover">
+        <div id="oscars" style="margin-top:75px"></div>
+        <h1 id="actor_name">
+        </h1><img id="actor_photo" style="margin-bottom: 30px" src="" />
+        <div id="myProgress"
+            style="margin-left: 35%; border-radius: 17px; height: 30px; bottom: 30; width: 30%; background-color: grey;">
+        </div>
+        <div id="information"><button id="ranking" style="color: yellow;
+            font-size: 20px;
+            border: solid yellow;
+            width: fit-content;
+            border-radius: 17px;
+            padding-top: 2.5px;
+            padding-bottom: 2.5px;
+            margin-top: 10px;
+            background-color: black;
+            margin-bottom: 20px;"></button></div>
+    </div>
     <script>
+        initial_html = document.body.innerHTML;
         // ***REMOVED***
         data = JSON.parse(sessionStorage.data);
         const api_key_actor = "?api_key=***REMOVED***"
@@ -20,10 +81,11 @@
         const api_key_movie = '/movie_credits?api_key=***REMOVED***'
         const api_key_tv = '/tv_credits?api_key=***REMOVED***'
         const img = 'https://image.tmdb.org/t/p/w500/'
+        const img2 = 'https://image.tmdb.org/t/p/original'
         const id = "/external_ids?api_key=***REMOVED***"
         const genresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
-        complete_link_movies = (link + data['id'] + api_key_movie);
-        complete_link_tv = (link + data['id'] + api_key_tv)
+        complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_movie);
+        complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_tv)
 
         function getImdbRatings(movies, imdb_id, genres) {
             ratings = []
@@ -33,8 +95,9 @@
                         imdb_rating = d['imdbRating'];
                         ratings.push(movieId, imdb_rating);
                         if (Object.keys(movies).includes('episode_count')) {
+                            //console.log(movies)
                             genres.push("TV Show")
-                            to_add = [movies['first_air_date'], movies['original_name'], movies['character'], genres, imdb_rating, movies['id']]
+                            to_add = [movies['first_air_date'], movies['original_name'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']]
                             already = false;
                             for (m in movies_info) {
                                 if (movies_info[m][5] == to_add[5]) {
@@ -42,11 +105,11 @@
                                 }
                             }
                             if (!(already)) {
-                                movies_info.push([movies['first_air_date'], movies['original_name'], movies['character'], genres, imdb_rating, movies['id']])
+                                movies_info.push([movies['first_air_date'], movies['original_name'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']])
                             }
                         } else {
-                            if (!(Object.values(movies_info).includes([movies['release_date'], movies['original_title'], movies['character'], genres, imdb_rating, movies['id']]))) {
-                                movies_info.push([movies['release_date'], movies['original_title'], movies['character'], genres, imdb_rating, movies['id']])
+                            if (!(Object.values(movies_info).includes([movies['release_date'], movies['original_title'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']]))) {
+                                movies_info.push([movies['release_date'], movies['original_title'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']])
                             }
                         }
                         loadScreen(movies_info)
@@ -60,9 +123,9 @@
             imdb_ids = []
             movieId = movies['id']
             if (Object.keys(movies).includes('episode_count')) {
-                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + "/external_ids?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
             } else {
-                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + "?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
             }
             try {
                 r2 = fetch(link3).then((r2) => r2.json())
@@ -251,15 +314,15 @@
                 try {
                     name = JSON.parse(sessionStorage.data)['name']
                     number_of_oscars = oscars[name]
-                    oscars_html = `<div id="oscars">`;
+                    oscars_html = ``;
                     oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
                     for (i = 0; i < number_of_oscars; i++) {
                         oscars_html += oscar_picture;
                     }
-                    oscars_html += `</div>`;
+                    oscars_html += ``;
                     load(movies, oscars_html);
                 } catch {
-                    oscars_html = `<div id="oscars"></div>`;
+                    oscars_html = ``;
                     load(movies, oscars_html);
                 }
             });
@@ -311,24 +374,51 @@
                 }
             }
             const profile_photo = img + data['profile_path'];
-            html = `<div><a href="index.html"><button id="back_button">Home</button></a></div>`
-            html += oscars
-            html += `<div class="actor"><h1 id="actor_name">${data['name']}
-                    </h1><img id="actor_photo" src="${profile_photo}"/><div id="movies"><table id="movies_table"><tr><th>Watched</th><th>Favorites</th><th>Watchlist</th>
+            html = ``
+            html += `<div id="movies"><table id="movies_table"><tr><th>Watched</th><th>Favorites</th><th>Watchlist</th>
                     <th>Title</th><th>Genre</th><th>Rating</th></tr>`;
             movies.sort()
+            stats = 0;
+            score = 0;
+            totalMovies = 0;
+            most_popular_popularity = 0
+            most_popular_backdrop = ""
+
             for (movie in movies) {
-                movie_title = movies[movie][1];
-                titleToLook = movie_title.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '')
-                release_date = movies[movie][0];
-                genres = movies[movie][3]
-                tv_show = genres.includes("TV Show")
+                popularity = movies[movie][6]
                 imdb_rating = movies[movie][4]
+                genres = movies[movie][3]
                 movie_id = movies[movie][5]
+                if ((parseInt(imdb_rating) > most_popular_popularity) && (movies[movie][7] != null) && !(genres.includes('Documentary')) && !(genres.includes('TV Show'))) {
+                    most_popular_popularity = imdb_rating;
+                    most_popular_backdrop = img2 + movies[movie][7]
+                }
+                movie_title = movies[movie][1];
+                titleToLook = movie_title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
+                release_date = movies[movie][0];
+                tv_show = genres.includes("TV Show")
                 movie_id = movie_id.toString()
-                if ((movie_title != null)) {
+                if ((movie_title != null) && (imdb_rating != null)) {
+                    if (!(genres.includes('Documentary'))) {
+                        totalMovies += 1;
+                    }
                     if (!tv_show) {
                         if (movies_watched.includes(movie_id)) {
+                            stats += 1
+                            if (!(genres.includes('Documentary'))) {
+                                if (watchl_movies.includes(movie_id)) {
+                                    score += 2;
+                                }
+                                else if (fav_movies.includes(movie_id)) {
+                                    score += 3
+                                }
+                                if (Object.keys(rewatched_counter).includes(movie_id.toString())) {
+                                    score += rewatched_counter[movie_id]
+                                }
+                                else {
+                                    score += 1;
+                                }
+                            }
                             if (!watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
@@ -383,25 +473,37 @@
                         }
                     } else {
                         if (watched_tvshows.includes(movie_id)) {
-                            if (!watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
+                            stats += 1
+                            if (!(genres.includes('Documentary'))) {
+                                if (watchlist_tvshows.includes(movie_id)) {
+                                    score += 2;
+                                }
+                                else if (favorites_tvshows.includes(movie_id)) {
+                                    score += 3
+                                }
+                                else {
+                                    score += 1;
+                                }
+                            }
+                            if (!watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" />
                                         <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
                                 `
-                            } else if (watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
+                            } else if (watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
                                         <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
                                 `
-                            } else if (watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
+                            } else if (watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
                                         <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
                                 `
-                            } else if (!watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
+                            } else if (!watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked/>
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}"/>
@@ -409,25 +511,25 @@
                                 `
                             }
                         } else {
-                            if (!watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
+                            if (!watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" />
                                         <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
                                 `
-                            } else if (watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
+                            } else if (watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
                                         <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
                                 `
-                            } else if (watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
+                            } else if (watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
                                         <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
                                 `
-                            } else if (!watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
+                            } else if (!watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked/>
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
                                         <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}"/>
@@ -457,32 +559,46 @@
                     }
                 }
             }
-            html += `</table></div></div>`;
-            document.body.innerHTML = `<div id="review-popup"
-                style="position:fixed; visibility: hidden; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
-                <div id="review" style="margin-left: 25%; width: 50%; background-color:#1a3869; height:50%; border-radius: 17px; box-shadow:1px 1px 10px white">
-                    <h1 id="actor_name">Add Movie Review</h1>
-                    <label class="review_label" for="Opinion">Opinion</label>
-                    <input class="review_input" type="text" id="Opinion" name="Opinion"><br>
-                    <label class="review_label" for="Rating">Your Rating</label>
 
-                    <div class="star-wrapper" style="margin-left: 1%">
-                        <a href="#" class="fas fa-star s1" id="s10" onclick="rating_star_function(10)"></a>
-                        <a href="#" class="fas fa-star s2" id="s9" onclick="rating_star_function(9)"></a>
-                        <a href="#" class="fas fa-star s3" id="s8" onclick="rating_star_function(8)"></a>
-                        <a href="#" class="fas fa-star s4" id="s7" onclick="rating_star_function(7)"></a>
-                        <a href="#" class="fas fa-star s5" id="s6" onclick="rating_star_function(6)"></a>
-                        <a href="#" class="fas fa-star s6" id="s5" onclick="rating_star_function(5)"></a>
-                        <a href="#" class="fas fa-star s7" id="s4" onclick="rating_star_function(4)"></a>
-                        <a href="#" class="fas fa-star s8" id="s3" onclick="rating_star_function(3)"></a>
-                        <a href="#" class="fas fa-star s9" id="s2" onclick="rating_star_function(2)"></a>
-                        <a href="#" class="fas fa-star s10" id="s1" onclick="rating_star_function(1)"></a>
-                    </div>
-                    <input class="review_button" type="submit" value="Submit" onclick="submit()">
-                    <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
-                </div>
-            </div>`;
+            html += `</table></div></div>`;
+            document.body.innerHTML = initial_html;
             document.body.innerHTML += html;
+
+            document.getElementById('actor_photo').src = profile_photo;
+            document.getElementById('actor_name').innerHTML = data['name']
+
+            const oscar_div = document.getElementById('oscars').innerHTML = oscars
+            seenNumber = stats
+            stats /= totalMovies;
+            stats *= 100;
+            stats = Math.round(stats)
+            var userDoc = db.collection(uid).doc("FavDirectors");
+            actorStats = {}
+            actorStats[data['id']] = score;
+            userDoc.update(actorStats);
+            userDoc.get().then(function (doc) {
+                actrs = []
+                for (item in doc.data()) {
+                    item = [doc.data()[item], parseInt(item)]
+                    actrs.push(item)
+                }
+                actrs.sort((a, b) => a[0] - b[0]);
+                actrs.reverse()
+                num = 0
+                for (act in actrs) {
+                    num++;
+                    if (JSON.stringify(actrs[act]) == JSON.stringify([score, parseInt(data['id'])])) {
+                        break;
+                    }
+                }
+                document.getElementById('ranking').innerHTML = "#" + num + " (" + score + ")";
+            })
+
+            myProgress = document.getElementById('myProgress')
+            myProgress.innerHTML = `<div id="myBar" style="height:30px; border-radius: 17px; width: 0%; background-color: green">${stats}%</div>`
+            myBar = document.getElementById('myBar')
+            myBar.style.width = (stats).toString() + '%';
+            document.getElementById('movie-backdrop').style.backgroundImage = `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${most_popular_backdrop})`;
             checkboxes = document.getElementsByClassName('watched')
         }
 
@@ -508,7 +624,7 @@
         function seeMovie(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/movie/"
-            completeLink = link + id + '-' + title.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);
@@ -519,7 +635,7 @@
         function seeTVShow(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/tv/"
-            completeLink = link + id + '-' + title.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);
@@ -551,6 +667,7 @@
         favorites_tvshows = []
         watchlist_tvshows = []
         watchlist_movies = []
+        fav_directors = []
 
         db.collection("Actors").get().then(snapshot => {
             data3 = snapshot.docs;
@@ -560,6 +677,8 @@
                 }
             });
         });
+
+        rewatched_counter = {}
 
         db.collection(uid).get().then(snapshot => {
             actor = JSON.parse(sessionStorage.data)
@@ -575,6 +694,13 @@
                 } else if (doc.id == "Watchlist") {
                     watchlist_movies = doc.data()["Movies"]
                     watchlist_tvshows = doc.data()["TVShows"]
+                } else if (doc.id == "FavDirectors") {
+                    fav_directors = (doc.data());
+                } else if (doc.id == "Rewatched") {
+                    for (item in (doc.data())) {
+                        console.log(item, doc.data()[item])
+                        rewatched_counter[item] = doc.data()[item];
+                    }
                 }
             });
         });

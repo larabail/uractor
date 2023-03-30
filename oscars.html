@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
 </head>
 
-<body style="padding-bottom: 100px; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/oscars_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+<body style="padding-bottom: 100px; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/oscars_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
 
     <script>
         function readTextFile(file, callback) {
@@ -38,7 +38,7 @@
             var oscars = JSON.parse(text);
             html = `<div id="all_actors">`
             for (person in oscars) {
-                name = person.replace(" ", "+")
+                name = person.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
                 try {
                     response = fetch(search_by_name + name).then((response) => response.json())
                         .then((data) => {

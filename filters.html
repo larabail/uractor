@@ -14,7 +14,7 @@
 </head>
 
 <body
-    style="padding-bottom: 30px; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/recommendation_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    style="padding-bottom: 30px;background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/recommendation_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
 
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
@@ -125,20 +125,23 @@
 
         function getMoviesFromFile(rating, runtime) {
             document.body.innerHTML = `<div class="content">
-                        <div class="tool-bar">
-                            <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
-                                margin: 10px;
-                                float: left;
-                                cursor: pointer;" /></a>
-                            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
-                            <a style="color: white;" href="all_actors.html">
-                                <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                            </a>
-                            <a style="color: white;" href="download.html">
-                                <p class="tool-bar-link" style="float:right">Download</p>
-                            </a>
-                        </div><div id="myProgress" style="position: absolute; margin-top: 65px; height: 30px; bottom: 30; width: 100%; background-color: grey;">
-                            <div id="myBar" style="height:30px; width: 0%; background-color: green"></div>
+                <div class="tool-bar">
+                <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                    margin: 10px;
+                    float: left;
+                    cursor: pointer;" /></a>
+                <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+                <a style="color: white;" href="all_actors.html">
+                    <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                </a>
+                <a style="color: white;" href="calendar.html">
+                    <p class="tool-bar-link" style="float:right">Calendar</p>
+                </a>
+                <a style="color: white;" href="download.html">
+                    <p class="tool-bar-link" style="float:right">Download</p>
+                </a>
+            </div><div id="myProgress" style="position: border-radius: 17px;  absolute; margin-top: 65px; height: 30px; bottom: 30; width: 100%; background-color: grey;">
+                            <div id="myBar" style="height:30px; border-radius: 17px; width: 0%; background-color: green"></div>
                         </div><div id="all_actors" style="margin-top: 100px"></div></div>`
             movies_wathced = (sessionStorage.movies_watched)
             myProgress = document.getElementById('myProgress')
@@ -150,12 +153,12 @@
                 i = 0;
                 for (movie in text) {
                     i += 1;
-                    myProgress.innerHTML = `<div id="myBar" style="position:absolute; margin-top: 0px; height:30px; width: 0%; background-color: green"></div><p style="position:absolute; left:45%;">Movies gone through: ${i}/${total}</p>`
+                    myProgress.innerHTML = `<div id="myBar" style="position:absolute; border-radius: 17px; margin-top: 0px; height:30px; width: 0%; background-color: green"></div><p style="position:absolute; left:45%;">Movies gone through: ${i}/${total}</p>`
                     myBar = document.getElementById('myBar')
                     myBar.style.width = (i / total * 100).toString() + '%';
                     var movies = JSON.parse(text[movie]);
                     movie_id = movies['id']
-                    movie_title = movies['original_title'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '')
+                    movie_title = movies['original_title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
                     try {
                         response = await fetch(link + movie_id + '-' + movie_title + api_key_actor).then((response) => response.json())
                             .then((data) => {
@@ -258,7 +261,7 @@
             response3 = fetch(genresLink).then((response3) => response3.json()).then((genres) => {
                 my_genres = []
                 html = `<div class="content">
-                <div class="tool-bar">
+                    <div class="tool-bar">
                     <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
                         margin: 10px;
                         float: left;
@@ -267,9 +270,13 @@
                     <a style="color: white;" href="all_actors.html">
                         <p class="tool-bar-link" style="float:right">Searched Actors</p>
                     </a>
+                    <a style="color: white;" href="calendar.html">
+                        <p class="tool-bar-link" style="float:right">Calendar</p>
+                    </a>
                     <a style="color: white;" href="download.html">
                         <p class="tool-bar-link" style="float:right">Download</p>
-                    </a></div>
+                    </a>
+                </div>
                 <div id="filters" class="filters">`
                 i = 0
                 for (genre in genres['genres']) {

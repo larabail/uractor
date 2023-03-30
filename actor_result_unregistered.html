@@ -20,8 +20,8 @@
         const img = 'https://image.tmdb.org/t/p/w500/'
         const id = "/external_ids?api_key=***REMOVED***"
         const genresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
-        complete_link_movies = (link + data['id'] + api_key_movie);
-        complete_link_tv = (link + data['id'] + api_key_tv)
+        complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_movie);
+        complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_tv)
 
         function getImdbRatings(movies, imdb_id, genres) {
             ratings = []
@@ -58,9 +58,9 @@
             imdb_ids = []
             movieId = movies['id']
             if (Object.keys(movies).includes('episode_count')) {
-                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace("'", "").replace(" ", "").replace('?', '').replace(/\//g, '') + "/external_ids?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
             } else {
-                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace("'", "").replace(" ", "").replace('?', '').replace(/\//g, '') + "?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
             }
             try {
                 r2 = fetch(link3).then((r2) => r2.json())
@@ -129,7 +129,7 @@
                 try {
                     name = JSON.parse(sessionStorage.data)['name']
                     number_of_oscars = oscars[name]
-                    oscars_html = `<div id="oscars" style="padding-left: 0px; margin-left:0px">`;
+                    oscars_html = `<div id="oscars" style="padding-left: 0px; margin-left:0px; margin-top:75px">`;
                     oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
                     for (i = 0; i < number_of_oscars; i++) {
                         oscars_html += oscar_picture;
@@ -137,7 +137,7 @@
                     oscars_html += `</div>`;
                     load(movies, oscars_html);
                 } catch {
-                    oscars_html = `<div id="oscars"></div>`;
+                    oscars_html = `<div id="oscars" style="margin-top:75px"></div>`;
                     load(movies, oscars_html);
                 }
             });
@@ -146,7 +146,7 @@
         function seeMovie(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/movie/"
-            completeLink = link + id + '-' + title.replace("'", '').replace(' ', '-').replace('?', '').replace(/\//g, '') + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);
@@ -157,7 +157,7 @@
         function seeTVShow(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/tv/"
-            completeLink = link + id + '-' + title.replace("'", '').replace(' ', '-').replace('?', '').replace(/\//g, '') + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);
@@ -187,15 +187,26 @@
             }
 
             const profile_photo = img + data['profile_path'];
-            html = `<div style="padding-left:10px"><a href="unregistered.html"><button id="back_button">Home</button></a></div>`
+            html = `<div class="tool-bar">
+                <a href="unregistered.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
+                <button class="tool-bar-button" onclick="login()">
+                    <b>Login</b>
+                </button>
+                <a style="color: white;" href="all_actors_unregistered.html">
+                    <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                </a>
+                <a style="color: white;" href="download.html">
+                    <p class="tool-bar-link" style="float:right">Download</p>
+                </a>
+            </div>`
             html += oscars
-            html += `<div class="actor"><h1 id="actor_name">${data['name']}
+            html += `<div class="actor" style="margin-top:75px"><h1 id="actor_name">${data['name']}
                     </h1><img id="actor_photo" style="margin-bottom: 30px" src="${profile_photo}"/><div id="movies"><table id="movies_table"><tr>
                     <th>Title</th><th>Role</th><th>Genre</th><th>Rating</th></tr>`;
             movies.sort()
             for (movie in movies) {
                 movie_title = movies[movie][1];
-                titleToLook = movie_title.replace("'", '')
+                titleToLook = movie_title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
                 release_date = movies[movie][0];
                 role = movies[movie][2]
                 genres = movies[movie][3]

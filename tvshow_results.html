@@ -28,7 +28,7 @@
         const id = "/external_ids?api_key=***REMOVED***"
         const genresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
         const video = "/videos?api_key=***REMOVED***"
-        complete_link_movies = (link3 + data['id'] + '-' + data['name'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + api_key_actor);
+        complete_link_movies = (link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor);
 
         movie_id_tmdb = data['id']
         movie_id_tmdb = movie_id_tmdb.toString()
@@ -181,10 +181,10 @@
         }
 
         function load() {
-            watch = (link3 + data['id'] + '-' + data['name'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + watch_providers);
-            cast = link3 + data['id'] + '-' + data['name'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + credits;
-            video2 = link3 + data['id'] + '-' + data['name'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + video
-            imdb_id = link3 + data['id'] + '-' + data['name'].replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '') + id;
+            watch = (link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + watch_providers);
+            cast = link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + credits;
+            video2 = link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + video
+            imdb_id = link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + id;
             movies = []
             movies_info = []
             favs = sessionStorage.favorites.split(',');
@@ -232,8 +232,23 @@
                             movie_genres = movie_genres.substring(0, movie_genres.length - 2)
                             overview = data['overview']
                             status = data['status']
-                            html = `<div style="margin-left: 10px; margin-right:10px; margin-top: 10px"><a href="index.html"><button style="cursor:pointer" id="back_button">Home</button></a></div>
-                                <div class="actor" style="padding: 20px;margin-top:10px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${back_drop});background-position:center;background-size:cover">
+                            html = `<div class="tool-bar">
+                                <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                                    margin: 10px;
+                                    float: left;
+                                    cursor: pointer;" /></a>
+                                <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+                                <a style="color: white;" href="all_actors.html">
+                                    <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                                </a>
+                                <a style="color: white;" href="calendar.html">
+                                    <p class="tool-bar-link" style="float:right">Calendar</p>
+                                </a>
+                                <a style="color: white;" href="download.html">
+                                    <p class="tool-bar-link" style="float:right">Download</p>
+                                </a>
+                            </div>
+                                <div class="actor" style="padding: 20px;margin-top:75px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${back_drop});background-position:center;background-size:cover">
                                     <img id="actor_photo" src="${cover}"/><h1 id="actor_name">${title}</h1><h3 id="tagline">${tagline}</h3><p id="genres">${movie_genres}</p><p id="genres">${overview}</p></div><div id="providers">`
                             watched = watched.split(',');
                             if (watched.includes(data['id'].toString())) {
@@ -451,7 +466,7 @@
         }
 
         function loadActor(id, name) {
-            to_search = link + id + '-' + name.replace(' ', '-') + api_key_actor;
+            to_search = link + id + '-' + name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor;
             response = fetch(to_search).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.data = JSON.stringify(data);

@@ -14,12 +14,18 @@
 </head>
 
 <body
-    style="padding-right: 0px; margin-bottom: 0px; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/seen_background_profile.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
-    <div class="tool-bar" id="tool-bar">
-        <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
+    style="padding-right: 0px; margin-bottom: 0px; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/seen_background_profile.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    <div class="tool-bar">
+        <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+            margin: 10px;
+            float: left;
+            cursor: pointer;" /></a>
         <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
         <a style="color: white;" href="all_actors.html">
             <p class="tool-bar-link" style="float:right">Searched Actors</p>
+        </a>
+        <a style="color: white;" href="calendar.html">
+            <p class="tool-bar-link" style="float:right">Calendar</p>
         </a>
         <a style="color: white;" href="download.html">
             <p class="tool-bar-link" style="float:right">Download</p>
@@ -42,19 +48,26 @@
 
         function load(html, total_number) {
             document.body.innerHTML = `
-            <div class="tool-bar" id="tool-bar">
-                <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
-                <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
-                <a style="color: white;" href="all_actors.html">
-                    <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                </a>
-                <a style="color: white;" href="download.html">
-                    <p class="tool-bar-link" style="float:right">Download</p>
-                </a>
-            </div>
+            <div class="tool-bar">
+                <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                        margin: 10px;
+                        float: left;
+                        cursor: pointer;" /></a>
+                    <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+                    <a style="color: white;" href="all_actors.html">
+                        <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                    </a>
+                    <a style="color: white;" href="calendar.html">
+                        <p class="tool-bar-link" style="float:right">Calendar</p>
+                    </a>
+                    <a style="color: white;" href="download.html">
+                        <p class="tool-bar-link" style="float:right">Download</p>
+                    </a>
+                </div>
             <div style="text-align: center; color: white; width: 100%;">
             <h1 style="margin-top: 100px;">Seen</h1>
             <h3>Total Movies Seen: ${total_number}</h3>
+            <h3>Approximate Days Spent: ${((parseFloat(total_number) * 130.9) / (60 * 24))}</h3>
             </div>
             </br>
             `

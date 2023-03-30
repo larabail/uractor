@@ -6,12 +6,11 @@
     <link rel="stylesheet" type="text/css" href="css/addList.css" />
     <link rel="stylesheet" type="text/css" href="css/review.css" />
     <link rel="stylesheet" type="text/css" href="css/main.css" />
-    <link href="http://fonts.cdnfonts.com/css/glacial-indifference-2" rel="stylesheet">
     <link rel="icon" href="round_logo.png" />
 </head>
 
 <body
-    style="padding-top: 0px; font-family: 'Glacial Indifference'; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/watchlist_background_profile.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    style="padding-top: 0px; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/watchlist_background_profile.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
     <div id="review-popup"
         style="position:fixed; visibility: hidden; z-index: 950; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
         <div id="review"
@@ -134,7 +133,7 @@
 
         function searchMovies() {
             var id = document.getElementById("backdrop2").value;
-            name = id.replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
             response = fetch(search_by_name + name).then((response) => response.json())
                 .then((data) => {
                     load_profile(data, "movie")
@@ -178,10 +177,9 @@
             const accessCode = document.getElementById('accessCode2').value;
             id = sessionStorage.list_backdrop;
             name = sessionStorage.list_backdrop_name
-            name = name.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '')
+            name = name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
             response = fetch(link + id + '-' + name + api_key_actor).then((response) => response.json())
                 .then((data) => {
-                    console.log(data)
                     docID = parseInt(Math.random() * 10000000);
                     while (lists_already.includes(docID)) {
                         docID = parseInt(Math.random() * 10000000);
@@ -230,14 +228,22 @@
             auth.onAuthStateChanged(user => {
                 email = sessionStorage.email
                 if (user) {
-                    document.getElementById('tool-bar').innerHTML = `<a href="index.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
-                        <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
-                        <a style="color: white;" href="all_actors.html">
-                            <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                        </a>
-                        <a style="color: white;" href="download.html">
-                            <p class="tool-bar-link" style="float:right">Download</p>
-                        </a>`
+                    document.getElementById('tool-bar').innerHTML = `
+                    <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                        margin: 10px;
+                        float: left;
+                        cursor: pointer;" /></a>
+                    <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+                    <a style="color: white;" href="all_actors.html">
+                        <p class="tool-bar-link" style="float:right">Searched Actors</p>
+                    </a>
+                    <a style="color: white;" href="calendar.html">
+                        <p class="tool-bar-link" style="float:right">Calendar</p>
+                    </a>
+                    <a style="color: white;" href="download.html">
+                        <p class="tool-bar-link" style="float:right">Download</p>
+                    </a>
+                `
                 } else {
                     document.getElementById('tool-bar').innerHTML = `<a href="unregistered.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
                         <button class="tool-bar-button" onclick="login()">
