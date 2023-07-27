@@ -26,9 +26,31 @@
             </a>
         </div>
         <div style="margin-top: 100px; padding-left:0px" id="content"></div>
-        
+        <button id="logout-button" onclick="logout()">Logout</button>
+        <div id="menu">
+            <div class="main-item" style="background-color: #ec1d27;">
+                <a href="favourites.html"><img src="src/main_favorites.png" width="100%" />
+                    <p style="color: white;"><b>Favorites</b></p>
+                </a>
+            </div>
+            <div class="main-item" style="background-color: #2196f3; margin-left: 5%;">
+                <a href="watchlist.html"><img src="src/main_bookmark.png" width="100%" />
+                    <p style="color: white;"><b>Watchlist</b></p>
+                </a>
+            </div>
+            <div class="main-item" style="background-color: #00BF63;  margin-left: 5%;">
+                <a href="playlists.html"><img src="src/library_section.png" width="100%" />
+                    <p style="color: black;"><b>Library</b></p>
+                </a>
+            </div>
+            <div class="main-item" style="background-color: #B0008A; margin-left: 5%;">
+                <a href="seen.html"><img src="src/seen_section.png" width="100%" />
+                    <p style="color: black;"><b>Seen</b></p>
+                </a>
+            </div>
+        </div>
         <div>
-            <div class="profile-section" onclick="openWindow('seen.html')"
+            <!-- <div class="profile-section" onclick="openWindow('seen.html')"
                 style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/seen_background_profile.png');background-position:center;background-size:cover">
                 <h1 style="padding-top:110px">Seen Movies</h1>
             </div>
@@ -39,7 +61,7 @@
             <div class="profile-section" onclick="openWindow('favourites.html')"
                 style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/favorites_background_profile.png');background-position:center;background-size:cover">
                 <h1 style="padding-top:110px">Favorites</h1>
-            </div>
+            </div> -->
             <div style="margin-top: 50px;
             width: 90%;
             margin-left: 5%;
@@ -67,7 +89,6 @@
                 <h2>Your Top Directors</h2>
             </div>
         </div>
-        <button id="logout-button" style="margin-bottom:75px" onclick="logout()">Logout</button>
 
 
     </div>
