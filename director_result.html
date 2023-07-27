@@ -5,7 +5,7 @@
     <title>UrActor</title>
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
     <link rel="stylesheet" type="text/css" href="css/review.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
 </head>
@@ -48,8 +48,8 @@
         <a style="color: white;" href="calendar.html">
             <p class="tool-bar-link" style="float:right">Calendar</p>
         </a>
-        <a style="color: white;" href="download.html">
-            <p class="tool-bar-link" style="float:right">Download</p>
+        <a style="color: white;" href="oscars.html">
+            <p class="tool-bar-link" style="float:right">Oscars</p>
         </a>
     </div>
     <div class="actor" id="movie-backdrop"
@@ -84,8 +84,8 @@
         const img2 = 'https://image.tmdb.org/t/p/original'
         const id = "/external_ids?api_key=***REMOVED***"
         const genresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
-        complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_movie);
-        complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_tv)
+        complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_movie);
+        complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_tv)
 
         function getImdbRatings(movies, imdb_id, genres) {
             ratings = []
@@ -95,7 +95,6 @@
                         imdb_rating = d['imdbRating'];
                         ratings.push(movieId, imdb_rating);
                         if (Object.keys(movies).includes('episode_count')) {
-                            //console.log(movies)
                             genres.push("TV Show")
                             to_add = [movies['first_air_date'], movies['original_name'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']]
                             already = false;
@@ -123,9 +122,9 @@
             imdb_ids = []
             movieId = movies['id']
             if (Object.keys(movies).includes('episode_count')) {
-                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
             } else {
-                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
             }
             try {
                 r2 = fetch(link3).then((r2) => r2.json())
@@ -157,19 +156,19 @@
 
         function favorite(tv_show, id3) {
             if (tv_show) {
-                favs = sessionStorage.favorites_tvshows.split(',')
+                favs = favorites_tvshows
                 var userDoc = db.collection(uid).doc("Favorites");
                 userDoc.update({ 'TVShows': firebase.firestore.FieldValue.arrayUnion(id3) })
             } else {
-                favs = sessionStorage.favorites_movies.split(',')
+                favs = favorites_movies
                 var userDoc = db.collection(uid).doc("Favorites");
                 userDoc.update({ 'Movies': firebase.firestore.FieldValue.arrayUnion(id3) })
             }
         }
 
         function unfavorite(tv_show, id3) {
-            favs_movies = sessionStorage.favorites_movies.split(',')
-            favs_tvshows = sessionStorage.favorites_tvshows.split(',')
+            favs_movies = favorites_movies
+            favs_tvshows = favorites_tvshows
             if (tv_show) {
                 newfavs = []
                 for (show in favs_tvshows) {
@@ -202,11 +201,11 @@
 
         function bookmark(tv_show, id3) {
             if (tv_show) {
-                watchL = sessionStorage.watchlist_tvshows.split(',')
+                watchL = watchlist_tvshows
                 var userDoc = db.collection(uid).doc("Watchlist");
                 userDoc.update({ 'TVShows': firebase.firestore.FieldValue.arrayUnion(id3) })
             } else {
-                watchL = sessionStorage.watchlist_movies.split(',')
+                watchL = watchlist_movies
                 var userDoc = db.collection(uid).doc("Watchlist");
                 userDoc.update({ 'Movies': firebase.firestore.FieldValue.arrayUnion(id3) })
             }
@@ -215,7 +214,7 @@
         function unbookmark(tv_show, id3) {
             if (tv_show) {
                 newbookmarks = []
-                watchL = sessionStorage.watchlist_tvshows.split(',')
+                watchL = watchlist_tvshows
                 for (show in watchL) {
                     if (watchL[show] != "") {
                         newbookmarks.push(watchL[show])
@@ -229,7 +228,7 @@
                 userDoc.update({ 'TVShows': newbookmarks })
             } else {
                 newbookmarks = []
-                watchL = sessionStorage.watchlist_movies.split(',')
+                watchL = watchlist_movies
                 for (movie in watchL) {
                     if (watchL[movie] != "") {
                         newbookmarks.push(watchL[movie])
@@ -308,23 +307,29 @@
 
         function loadScreen(movies) {
             add_to_db()
-            number_of_oscars = 0
-            readTextFile("oscars.json", function (text) {
+            readTextFile("oscars_api.json", function (text) {
                 var oscars = JSON.parse(text);
-                try {
-                    name = JSON.parse(sessionStorage.data)['name']
-                    number_of_oscars = oscars[name]
-                    oscars_html = ``;
-                    oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
-                    for (i = 0; i < number_of_oscars; i++) {
-                        oscars_html += oscar_picture;
+                number_of_oscars = 0;
+                name = JSON.parse(sessionStorage.data)['name']
+                person_found = ""
+                for (person in oscars) {
+                    if (oscars[person]["name"] == name) {
+                        number_of_oscars = oscars[person]['num_oscars']
+                        person_found = person;
+                        break;
                     }
-                    oscars_html += ``;
-                    load(movies, oscars_html);
-                } catch {
-                    oscars_html = ``;
-                    load(movies, oscars_html);
                 }
+                oscars_html = ``;
+                if (person_found != "") {
+                    if (JSON.parse(sessionStorage.data)['id'] == oscars[person_found]['tmdb_id']) {
+                        oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
+                        for (i = 0; i < number_of_oscars; i++) {
+                            oscars_html += oscar_picture;
+                        }
+                        oscars_html += ``;
+                    }
+                }
+                load(movies, oscars_html);
             });
         }
 
@@ -394,7 +399,7 @@
                     most_popular_backdrop = img2 + movies[movie][7]
                 }
                 movie_title = movies[movie][1];
-                titleToLook = movie_title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
+                titleToLook = movie_title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")
                 release_date = movies[movie][0];
                 tv_show = genres.includes("TV Show")
                 movie_id = movie_id.toString()
@@ -406,10 +411,7 @@
                         if (movies_watched.includes(movie_id)) {
                             stats += 1
                             if (!(genres.includes('Documentary'))) {
-                                if (watchl_movies.includes(movie_id)) {
-                                    score += 2;
-                                }
-                                else if (fav_movies.includes(movie_id)) {
+                                if (favorites_movies.includes(movie_id)) {
                                     score += 3
                                 }
                                 if (Object.keys(rewatched_counter).includes(movie_id.toString())) {
@@ -445,6 +447,11 @@
                                 `
                             }
                         } else {
+                            if (!(genres.includes('Documentary'))) {
+                                if (watchlist_movies.includes(movie_id)) {
+                                    score += 2;
+                                }
+                            }
                             if (!watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
@@ -475,10 +482,7 @@
                         if (watched_tvshows.includes(movie_id)) {
                             stats += 1
                             if (!(genres.includes('Documentary'))) {
-                                if (watchlist_tvshows.includes(movie_id)) {
-                                    score += 2;
-                                }
-                                else if (favorites_tvshows.includes(movie_id)) {
+                                if (favorites_tvshows.includes(movie_id)) {
                                     score += 3
                                 }
                                 else {
@@ -511,6 +515,11 @@
                                 `
                             }
                         } else {
+                            if (!(genres.includes('Documentary'))) {
+                                if (watchlist_tvshows.includes(movie_id)) {
+                                    score += 2;
+                                }
+                            }
                             if (!watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
                                 html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
                                         <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
@@ -624,7 +633,7 @@
         function seeMovie(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/movie/"
-            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);
@@ -635,7 +644,7 @@
         function seeTVShow(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/tv/"
-            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);
@@ -698,7 +707,6 @@
                     fav_directors = (doc.data());
                 } else if (doc.id == "Rewatched") {
                     for (item in (doc.data())) {
-                        console.log(item, doc.data()[item])
                         rewatched_counter[item] = doc.data()[item];
                     }
                 }

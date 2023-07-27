@@ -6,7 +6,7 @@
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
     <link rel="stylesheet" type="text/css" href="css/addList.css" />
     <link rel="stylesheet" type="text/css" href="css/review.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
     <link rel="icon" href="round_logo.png" />
 </head>
@@ -70,8 +70,8 @@
         <a style="color: white;" href="calendar.html">
             <p class="tool-bar-link" style="float:right">Calendar</p>
         </a>
-        <a style="color: white;" href="download.html">
-            <p class="tool-bar-link" style="float:right">Download</p>
+        <a style="color: white;" href="oscars.html">
+            <p class="tool-bar-link" style="float:right">Oscars</p>
         </a>
     </div>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
@@ -122,8 +122,8 @@
                 <a style="color: white;" href="calendar.html">
                     <p class="tool-bar-link" style="float:right">Calendar</p>
                 </a>
-                <a style="color: white;" href="download.html">
-                    <p class="tool-bar-link" style="float:right">Download</p>
+                <a style="color: white;" href="oscars.html">
+                    <p class="tool-bar-link" style="float:right">Oscars</p>
                 </a>
             </div></div>`
             }
@@ -322,7 +322,7 @@
 
         function searchMovies2() {
             var id = document.getElementById("backdrop2").value;
-            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "+")
             response = fetch(search_by_name + name).then((response) => response.json())
                 .then((data) => {
                     load_profile2(data, "movie")
@@ -347,7 +347,7 @@
                 div.style.float = "left"
                 div.className = "movie_found"
                 div.setAttribute("id", data.results[movie]['id'])
-                div.innerHTML = `<a onclick="load_movie2(${data.results[movie]['id']}, '${data.results[movie]["title"].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")}')"><img id="profile-pic" 
+                div.innerHTML = `<a onclick="load_movie2(${data.results[movie]['id']}, '${data.results[movie]["title"].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")}')"><img id="profile-pic" 
                     src="${profile_photo}" class="img1" /></a><a><h3 style="margin:0px" class = "menu-item">
                     ${data.results[movie]['title']}</h3></a>`;
                 actors.appendChild(div);
@@ -367,7 +367,7 @@
             const accessCode = document.getElementById('accessCode2').value;
             id = sessionStorage.list_backdrop;
             name = sessionStorage.list_backdrop_name
-            name = name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
+            name = name.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")
             response = fetch(link + id + '-' + name + api_key_actor).then((response) => response.json())
                 .then((data) => {
                     backdrop_path = (img2 + data['backdrop_path'])
@@ -536,7 +536,7 @@
         function searchMovies() {
             type = document.getElementById('type').value;
             var id = document.getElementById("name").value;
-            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "+")
             if (type == "movie") {
                 response = fetch(search_by_name + name).then((response) => response.json())
                     .then((data) => {

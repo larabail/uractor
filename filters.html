@@ -4,7 +4,7 @@
 <head>
     <title>UrActor</title>
     <link rel="stylesheet" type="text/css" href="css/filters2.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
     <link rel="icon" href="round_logo.png" />
     <link
@@ -137,8 +137,8 @@
                 <a style="color: white;" href="calendar.html">
                     <p class="tool-bar-link" style="float:right">Calendar</p>
                 </a>
-                <a style="color: white;" href="download.html">
-                    <p class="tool-bar-link" style="float:right">Download</p>
+                <a style="color: white;" href="oscars.html">
+                    <p class="tool-bar-link" style="float:right">Oscars</p>
                 </a>
             </div><div id="myProgress" style="position: border-radius: 17px;  absolute; margin-top: 65px; height: 30px; bottom: 30; width: 100%; background-color: grey;">
                             <div id="myBar" style="height:30px; border-radius: 17px; width: 0%; background-color: green"></div>
@@ -158,7 +158,7 @@
                     myBar.style.width = (i / total * 100).toString() + '%';
                     var movies = JSON.parse(text[movie]);
                     movie_id = movies['id']
-                    movie_title = movies['original_title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
+                    movie_title = movies['original_title'].replace(/[^a-zA-Z\d\s']/g, '').replace(" ", "-")
                     try {
                         response = await fetch(link + movie_id + '-' + movie_title + api_key_actor).then((response) => response.json())
                             .then((data) => {
@@ -273,8 +273,8 @@
                     <a style="color: white;" href="calendar.html">
                         <p class="tool-bar-link" style="float:right">Calendar</p>
                     </a>
-                    <a style="color: white;" href="download.html">
-                        <p class="tool-bar-link" style="float:right">Download</p>
+                    <a style="color: white;" href="oscars.html">
+                        <p class="tool-bar-link" style="float:right">Oscars</p>
                     </a>
                 </div>
                 <div id="filters" class="filters">`

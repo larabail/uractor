@@ -2,7 +2,7 @@
 
 <head>
     <title>UrActor</title>
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
 </head>
 
@@ -21,8 +21,8 @@
             <a style="color: white;" href="calendar.html">
                 <p class="tool-bar-link" style="float:right">Calendar</p>
             </a>
-            <a style="color: white;" href="download.html">
-                <p class="tool-bar-link" style="float:right">Download</p>
+            <a style="color: white;" href="oscars.html">
+                <p class="tool-bar-link" style="float:right">Oscars</p>
             </a>
         </div>
         <div style="margin-top: 100px; padding-left:0px" id="content"></div>
@@ -124,7 +124,7 @@
             const img = 'https://image.tmdb.org/t/p/w500/'
             stats = document.getElementById('actors');
             i = 0;
-            while (i < 8 && i < actrs.length) {
+            while (i < 12 && i < actrs.length) {
                 complete_link_actor = (link + actrs[i][1].toString() + api_key_actor);
                 response2 = fetch(complete_link_actor).then((response2) => response2.json())
                     .then((data2) => {
@@ -157,7 +157,7 @@
             dires.reverse()
             stats2 = document.getElementById('directors');
             i = 0;
-            while (i < 8 && i < dires.length) {
+            while (i < 12 && i < dires.length) {
                 complete_link_actor = (link + dires[i][1].toString() + api_key_actor);
                 response2 = fetch(complete_link_actor).then((response2) => response2.json())
                     .then((data2) => {
@@ -253,7 +253,7 @@
             }, function (error) {
                 // An error happened.
             });
-            window.open('unregistered.html', '_self')
+            window.open('index.html', '_self')
         }
     </script>
 </body>

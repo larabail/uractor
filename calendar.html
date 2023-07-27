@@ -5,7 +5,7 @@
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
     <link rel="stylesheet" type="text/css" href="css/addList.css" />
     <link rel="stylesheet" type="text/css" href="css/review.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
     <link href="http://fonts.cdnfonts.com/css/glacial-indifference-2" rel="stylesheet">
 </head>
@@ -121,8 +121,8 @@
         <a style="color: white;" href="calendar.html">
             <p class="tool-bar-link" style="float:right">Calendar</p>
         </a>
-        <a style="color: white;" href="download.html">
-            <p class="tool-bar-link" style="float:right">Download</p>
+        <a style="color: white;" href="oscars.html">
+            <p class="tool-bar-link" style="float:right">Oscars</p>
         </a>
     </div>
     <button onclick="addEvent()"
@@ -206,10 +206,9 @@
             const date = document.getElementById('date').value;
             id = sessionStorage.list_backdrop;
             name = sessionStorage.list_backdrop_name
-            name = name.replace("'", "").replace(" ", "-").replace('?', '').replace(/\//g, '')
-            response = fetch(link + id + '-' + name + api_key_actor).then((response) => response.json())
+            response = fetch(link + id + '-' + name.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "+") + api_key_actor).then((response) => response.json())
                 .then((data) => {
-                    title = (data['original_title'])
+                    title = (data['title'])
                     const options2 = {
                         year: 'numeric',
                         month: '2-digit',
@@ -229,15 +228,6 @@
                             }
                         });
                     });
-                    /*var userDoc = db.collection("Watchlists").doc(listID);
-                    userDoc.set({ "AccessCode": accessCode })
-                    userDoc.update({ "CoverPhoto": backdrop_path })
-                    userDoc.update({ "Movies": moviesInDoc })
-                    userDoc.update({ "TV Shows": showsInDoc })
-                    userDoc.update({ "Name": name2 })
-                    users = {}
-                    users[uid] = "Owner"
-                    userDoc.update({ "Users": firebase.firestore.FieldValue.arrayUnion(users) })*/
                     alert("Added")
                 });
         }

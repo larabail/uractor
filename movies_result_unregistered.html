@@ -3,8 +3,8 @@
 
 <head>
     <title>UrActor</title>
-    <link rel="stylesheet" type="text/css" href="css/movie.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/movie_page.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
 </head>
 
@@ -23,12 +23,12 @@
         const video = "/videos?api_key=***REMOVED***"
         movie_id_tmdb = data['id']
         movie_id_tmdb = movie_id_tmdb.toString()
-        complete_link_movies = (link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor);
+        complete_link_movies = (link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + api_key_actor);
 
         function load() {
-            watch = (link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + watch_providers);
-            cast = link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + credits;
-            video2 = link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + video
+            watch = (link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + watch_providers);
+            cast = link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + credits;
+            video2 = link2 + data['id'] + '-' + data['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + video
             movies = []
             movies_info = []
             response = fetch(complete_link_movies).then((response) => response.json())
@@ -76,13 +76,13 @@
                                     <a style="color: white;" href="all_actors_unregistered.html">
                                         <p class="tool-bar-link" style="float:right">Searched Actors</p>
                                     </a>
-                                    <a style="color: white;" href="download.html">
-                                        <p class="tool-bar-link" style="float:right">Download</p>
+                                    <a style="color: white;" href="oscars.html">
+                                        <p class="tool-bar-link" style="float:right">Oscars</p>
                                     </a>
                                 </div>
                                 <div class="actor" style="padding: 20px;margin-top:75px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${back_drop});background-position:center;background-size:cover">
                                     <img id="actor_photo" src="${cover}"/><h1 id="actor_name">${title}</h1><h3 id="tagline">${tagline}</h3><p id="genres">${movie_genres}</p><p id="genres">${overview}</p></div></div><div id="providers">`
-                            to_search = title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
+                            to_search = title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")
                             r = fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9').then((r) => r.json())
                                 .then((de) => {
                                     languages = '';

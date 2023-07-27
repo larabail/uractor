@@ -4,7 +4,7 @@
 <head>
     <title>UrActor</title>
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
 </head>
 
@@ -20,8 +20,8 @@
         const img = 'https://image.tmdb.org/t/p/w500/'
         const id = "/external_ids?api_key=***REMOVED***"
         const genresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
-        complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_movie);
-        complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\s]/g, '').replace(' ', '+') + api_key_tv)
+        complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_movie);
+        complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_tv)
 
         function getImdbRatings(movies, imdb_id, genres) {
             ratings = []
@@ -58,9 +58,9 @@
             imdb_ids = []
             movieId = movies['id']
             if (Object.keys(movies).includes('episode_count')) {
-                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
             } else {
-                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
+                link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
             }
             try {
                 r2 = fetch(link3).then((r2) => r2.json())
@@ -116,23 +116,27 @@
 
         function loadScreen(movies) {
             add_to_db()
-            number_of_oscars = 0
-            readTextFile("oscars.json", function (text) {
+            readTextFile("oscars_api.json", function (text) {
                 var oscars = JSON.parse(text);
-                try {
-                    name = JSON.parse(sessionStorage.data)['name']
-                    number_of_oscars = oscars[name]
-                    oscars_html = `<div id="oscars" style="margin-top:75px">`;
+                number_of_oscars = 0;
+                name = JSON.parse(sessionStorage.data)['name']
+                person_found = ""
+                for (person in oscars) {
+                    if (oscars[person]["name"] == name) {
+                        number_of_oscars = oscars[person]['num_oscars']
+                        person_found = person;
+                        break;
+                    }
+                }
+                oscars_html = ``;
+                if (JSON.parse(sessionStorage.data)['id'] == oscars[person_found]['tmdb_id']) {
                     oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
                     for (i = 0; i < number_of_oscars; i++) {
                         oscars_html += oscar_picture;
                     }
-                    oscars_html += `</div>`;
-                    load(movies, oscars_html);
-                } catch {
-                    oscars_html = `<div id="oscars" style="margin-top:75px"></div>`;
-                    load(movies, oscars_html);
+                    oscars_html += ``;
                 }
+                load(movies, oscars_html);
             });
         }
 
@@ -157,8 +161,8 @@
                 <a style="color: white;" href="all_actors_unregistered.html">
                     <p class="tool-bar-link" style="float:right">Searched Actors</p>
                 </a>
-                <a style="color: white;" href="download.html">
-                    <p class="tool-bar-link" style="float:right">Download</p>
+                <a style="color: white;" href="oscars.html">
+                    <p class="tool-bar-link" style="float:right">Oscars</p>
                 </a>
             </div>`
             html += oscars
@@ -168,7 +172,7 @@
             movies.sort()
             for (movie in movies) {
                 movie_title = movies[movie][1];
-                titleToLook = movie_title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
+                titleToLook = movie_title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")
                 release_date = movies[movie][0];
                 genres = movies[movie][3]
                 tv_show = genres.includes("TV Show")
@@ -200,7 +204,7 @@
         function seeMovie(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/movie/"
-            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);
@@ -211,7 +215,7 @@
         function seeShow(id, title) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/tv/"
-            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-") + api_key_actor
+            completeLink = link + id + '-' + title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + api_key_actor
             response = fetch(completeLink).then((response) => response.json())
                 .then((data) => {
                     sessionStorage.movie = JSON.stringify(data);

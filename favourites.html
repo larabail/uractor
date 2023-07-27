@@ -5,13 +5,24 @@
     <title>UrActor</title>
     <link rel="stylesheet" type="text/css" href="css/filters2.css" />
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
     <link
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&family=Sen:wght@400;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
 </head>
+<style>
+    .pagination-btn {
+        margin: 0 5px;
+        cursor: pointer;
+    }
+
+    .pagination-btn:hover {
+        text-decoration: underline;
+    }
+</style>
+
 
 <body
     style="padding-bottom: 30px; margin-bottom: 0px; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/favorites_background_profile.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
@@ -28,22 +39,16 @@
             <a style="color: white;" href="calendar.html">
                 <p class="tool-bar-link" style="float:right">Calendar</p>
             </a>
-            <a style="color: white;" href="download.html">
-                <p class="tool-bar-link" style="float:right">Download</p>
+            <a style="color: white;" href="oscars.html">
+                <p class="tool-bar-link" style="float:right">Oscars</p>
             </a>
         </div>
         <div style="margin-top: 100px;" id="content">
             <div class="actor">
                 <h1 id="actor_name">Your Favorites</h1>
             </div>
-            <div class="actor">
-                <div id="movies_div">
-
-                </div>
-                <div id="tv_shows">
-
-                </div>
-            </div>
+            <div id="pagination" style="margin-bottom:30px"></div>
+            <div id="movies_div"></div>
         </div>
 
     </div>
@@ -56,43 +61,8 @@
         const link = "https://api.themoviedb.org/3/movie/"
         const link2 = "https://api.themoviedb.org/3/tv/"
 
-        function more() {
-            sessionStorage.movies_ids = movies_ids.slice(101, movies_ids.length);
-            ids = sessionStorage.ids
-            ids = ids.split(',')
-            ids = ids.slice(101, ids.length)
-            lookForMovies(ids)
-        }
-
-        function more2() {
-            sessionStorage.tvshows_ids = tvshows_ids.slice(101, tvshows_ids.length);
-            ids2 = sessionStorage.ids2
-            ids2 = ids2.split(',')
-            ids2 = ids2.slice(101, ids2.length)
-            lookForMovies(ids2)
-        }
-
-        function load(html) {
-            sessionStorage.ids = sessionStorage.movies_ids.toString()
-            const movies_div = document.getElementById('movies_div');
-            html = html
-            html += `</div>`
-            if (movies_ids.length > 100) {
-                html += `<div class="actor"><div class="actor"><button id="surprise" onClick="more()">Load More</button></div>`
-            }
-            movies_div.innerHTML = html
-        }
-
-        function loadTVShows(html2) {
-            const tv_shows_div = document.getElementById('tv_shows');
-            sessionStorage.ids2 = sessionStorage.tvshows_ids.toString()
-            html2 = html2
-            html2 += `</div>`
-            if (tvshows_ids.length > 100) {
-                html2 += `<div class="actor"><button id="surprise" onClick="more2()">Load More</button></div>`
-            }
-            tv_shows_div.innerHTML = html2
-        }
+        fav_movies = []
+        favs = []
 
         function seeMovie(id) {
             const api_key_actor = "?api_key=***REMOVED***"
@@ -112,43 +82,81 @@
                 });
         }
 
-        function lookForMovies(movie_ids2) {
-            movies_ids = sessionStorage.movies_ids.split(',')
-            tvshows_ids = sessionStorage.tvshows_ids.split(',')
-            lookForTVShows(tvshows_ids.slice(0, 100));
-            html = `<div id="all_actors"><h1 id="actor_name">Movies</h1>`
-            for (movie in movie_ids2) {
-                response = fetch(link + movie_ids2[movie] + api_key_actor).then((response) => response.json())
+
+        const actorsList = document.getElementById("movies_div");
+        const pagination = document.getElementById("pagination");
+        const actorsPerPage = 100;
+        let currentPage = 1;
+
+        function displayMovies(page) {
+            actorsList.innerHTML = "";
+            const start = (page - 1) * actorsPerPage;
+            const end = start + actorsPerPage;
+            const pageActors = favs.slice(start, end);
+            pageActors.forEach(actor => {
+                response = fetch(actor[2]).then((response) => response.json())
                     .then((data) => {
                         if (data['poster_path'] != null) {
                             photo = img + data['poster_path']
                         } else {
                             photo = "src/question_mark.png"
                         }
-                        html += `<a onClick="seeMovie(${data['id']})"><img class="aimg" src="${photo}"/></a>`
-                        load(html)
-                    });
-            }
-        }
-
-        function lookForTVShows(movie_ids2) {
-            tvshows_ids = sessionStorage.tvshows_ids.split(',')
-            html2 = `<div id="all_actors"><h1 id="actor_name">TV SHOWS</h1>`
-            for (movie in movie_ids2) {
-                response = fetch(link2 + movie_ids2[movie] + api_key_actor).then((response) => response.json())
-                    .then((data) => {
-                        if (data['poster_path'] != null) {
-                            photo = img + data['poster_path']
+                        if (Object.keys(data).includes("last_air_date")) {
+                            type = "TVShow"
                         } else {
-                            photo = "src/question_mark.png"
+                            type = "Movie"
                         }
-                        html2 += `<a onClick="seeTV(${data['id']})"><img class="aimg" src="${photo}"/></a>`
-                        loadTVShows(html2)
+                        id = data['id']
+                        if (type == "Movie") {
+                            html = `<a onClick="seeMovie(${id})"><img class="aimg" src="${photo}"/></a>`;
+                        } else {
+                            html = `<a onClick="seeTV(${id})"><img class="aimg" src="${photo}"/></a>`
+                        }
+                        actorsList.innerHTML += html
                     });
-            }
-            //sessionStorage.tvshows_ids = tvshows_ids.slice(101, tvshows_ids.length)
+            });
         }
 
+        function displayPagination() {
+            const totalPages = Math.ceil(favs.length / actorsPerPage);
+            pagination.innerHTML = "Pages: ";
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement("span");
+                pageBtn.innerText = i;
+                pageBtn.classList.add("pagination-btn");
+                if (i === currentPage) {
+                    pageBtn.classList.add("active");
+                }
+                pageBtn.addEventListener("click", () => {
+                    currentPage = i;
+                    displayMovies(currentPage);
+                    displayPagination();
+                });
+                pagination.appendChild(pageBtn);
+            }
+        }
+
+        function lookForMovies(movie_ids) {
+            i = 0;
+            for (movie in movie_ids) {
+                if (movie_ids[movie][0] == "Movie") {
+                    complete_search_link = link + movie_ids[movie][1] + api_key_actor
+                } else {
+                    complete_search_link = link2 + movie_ids[movie][1] + api_key_actor
+                }
+                item_to_add = [movie_ids[movie][0], movie_ids[movie][1], complete_search_link]
+                const containsSubArray = favs.some(item => item.toString() === item_to_add.toString());
+                if (!containsSubArray) { favs.push(item_to_add) }
+                i++
+                if (i == movie_ids.length - 1) {
+                    console.log(i)
+                    setTimeout(function () {
+                        displayMovies(currentPage);
+                        displayPagination();
+                    }, 500);
+                }
+            }
+        }
 
         const img = 'https://image.tmdb.org/t/p/w500/'
 
@@ -172,11 +180,17 @@
                 if (doc.id == "Favorites") {
                     movies_ids = doc.data()["Movies"]
                     movies_ids = movies_ids.reverse()
-                    sessionStorage.movies_ids = movies_ids
+                    for (item in movies_ids) {
+                        movies_ids[item] = ["Movie", movies_ids[item]]
+                        if (!fav_movies.includes(movies_ids[item])) { fav_movies.push(movies_ids[item]) }
+                    }
                     tvshows_ids = doc.data()['TVShows']
                     tvshows_ids = tvshows_ids.reverse()
-                    sessionStorage.tvshows_ids = tvshows_ids
-                    lookForMovies(movies_ids.slice(0, 100));
+                    for (item2 in tvshows_ids) {
+                        tvshows_ids[item2] = ["TVShow", tvshows_ids[item2]]
+                        if (!fav_movies.includes(tvshows_ids[item2])) { fav_movies.push(tvshows_ids[item2]) }
+                    }
+                    lookForMovies(fav_movies)
                 }
             });
         });

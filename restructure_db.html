@@ -1,0 +1,26 @@
+<!-- Import the Firebase SDK from the CDN -->
+<script src="https://www.gstatic.com/firebasejs/8.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.7.1/firebase-firestore.js"></script>
+
+<!-- Initialize Firebase with your project configuration -->
+<script>
+    var config = {
+        apiKey: "***REMOVED***",
+        authDomain: "actordb-cf981.firebaseapp.com",
+        projectId: "actordb-cf981",
+        authDomain: "actordb-cf981.firebaseapp.com",
+        databaseURL: "https://actordb-cf981.firebaseio.com",
+        appId: "1:805906181872:web:8e901fcfe70720ec0d9c35",
+    };
+
+    firebase.initializeApp(config);
+    const db = firebase.firestore();
+    db.settings({ timestampsInSnapshots: true });
+
+    db.collection("wkwCYVXa4TSTe2Gxs24eMNfjsnE3").get().then(snapshot => {
+        data = snapshot.docs;
+        data.forEach(doc => {
+            console.log(doc.data());
+        });
+    });
+</script>

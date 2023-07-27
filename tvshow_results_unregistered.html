@@ -3,8 +3,8 @@
 
 <head>
     <title>UrActor</title>
-    <link rel="stylesheet" type="text/css" href="css/movie.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/movie_page.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
 
 </head>
@@ -89,8 +89,8 @@
                                     <a style="color: white;" href="all_actors_unregistered.html">
                                         <p class="tool-bar-link" style="float:right">Searched Actors</p>
                                     </a>
-                                    <a style="color: white;" href="download.html">
-                                        <p class="tool-bar-link" style="float:right">Download</p>
+                                    <a style="color: white;" href="oscars.html">
+                                        <p class="tool-bar-link" style="float:right">Oscars</p>
                                     </a>
                                 </div>
                                 <div class="actor" style="padding: 20px;margin-top:75px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${back_drop});background-position:center;background-size:cover">
@@ -137,7 +137,7 @@
                                                             photo = "src/question_mark.png"
                                                         }
 
-                                                        html += `<div class="column"><a onClick="loadActor(${cast[actor]['id']}, '${name}')"><img src="${photo}" class="cast_photo"/></a><p id="cast_name">${name}</p><p id="cast_character">${character}</p></div>`
+                                                        html += `<div class="column"><a onClick="loadActor(${cast[actor]['id']}, '${name.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace("'", "").replace(" ", "-")}')"><img src="${photo}" class="cast_photo"/></a><p id="cast_name">${name}</p><p id="cast_character">${character}</p></div>`
                                                     }
                                                     i++;
                                                 }

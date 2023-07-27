@@ -5,16 +5,49 @@
     <title>UrActor</title>
     <link rel="stylesheet" type="text/css" href="css/filters2.css" />
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
     <link
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&family=Sen:wght@400;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css">
 </head>
+<style>
+    .pagination-btn {
+        margin: 0 5px;
+        cursor: pointer;
+    }
 
-<body style="padding-bottom: 100px; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/oscars_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    .pagination-btn:hover {
+        text-decoration: underline;
+    }
+</style>
 
+<body
+    style="padding-bottom: 100px; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/oscars_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    <div class="content" style="padding-bottom: 100px">
+        <div class="tool-bar">
+            <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                margin: 10px;
+                float: left;
+                cursor: pointer;" /></a>
+            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+            <a style="color: white;" href="all_actors.html">
+                <p class="tool-bar-link" style="float:right">Searched Actors</p>
+            </a>
+            <a style="color: white;" href="calendar.html">
+                <p class="tool-bar-link" style="float:right">Calendar</p>
+            </a>
+            <a style="color: white;" href="oscars.html">
+                <p class="tool-bar-link" style="float:right">Oscars</p>
+            </a>
+        </div>
+        <div class="actor">
+            <h1 id="actor_name">Actor and Director Oscars Winners</h1>
+        </div>
+        <div id="pagination" style="margin-bottom:30px"></div>
+        <div id="all_actors" style="margin-top: 10px; margin-left: 30px; margin-bottom: 30px"></div>
+    </div>
     <script>
         function readTextFile(file, callback) {
             var rawFile = new XMLHttpRequest();
@@ -34,98 +67,106 @@
         const search_by_name = 'https://api.themoviedb.org/3/search/person?api_key=***REMOVED***&query='
         const img = 'https://image.tmdb.org/t/p/w500/'
 
-        readTextFile("oscars.json", function (text) {
+        actors_with_oscars = [];
+        const actorsList = document.getElementById("all_actors");
+        const pagination = document.getElementById("pagination");
+        const actorsPerPage = 100;
+        let currentPage = 1;
+
+        readTextFile("oscars_api.json", function (text) {
             var oscars = JSON.parse(text);
             html = `<div id="all_actors">`
+            i = 0
             for (person in oscars) {
-                name = person.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
-                try {
-                    response = fetch(search_by_name + name).then((response) => response.json())
-                        .then((data) => {
-                            try {
-                                actors_with_oscars = [];
-                                complete_link_actor = (link + data['results'][0]['id'].toString() + api_key_actor);
-                                response2 = fetch(complete_link_actor).then((response2) => response2.json())
-                                    .then((data2) => {
-                                        if (Object.keys(oscars).includes(data2['name'])) {
-                                            department = data2['known_for_department']
-                                            id = data2['id'].toString()
-                                            photo = img + data2['profile_path']
-                                            if (!actors_with_oscars.includes([id, photo, department]) && data2['profile_path'] != null && (department == 'Acting' || department == "Directing")) {
-                                                actors_with_oscars.push([id, photo, department]);
-                                            }
-                                        }
-                                        load();
-                                    });
-                            } catch {
-                                //pass
-                            }
-                        });
-                } catch {
-                    //pass
+                name = oscars[person]["name"].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "+");
+                id = oscars[person]['tmdb_id'];
+                if (id != 0) {
+                    item_to_add = [id, link + id + '-' + name + api_key_actor]
+                    const containsSubArray = actors_with_oscars.some(item => item.toString() === item_to_add.toString());
+                    if (!containsSubArray) { actors_with_oscars.push(item_to_add); i++ }
+                    if (i == Object.keys(oscars).length) {
+                        setTimeout(function () {
+                            actors_with_oscars = actors_with_oscars.reverse()
+                            displayActors(currentPage);
+                            displayPagination();
+                        }, 500);
+                    }
                 }
             }
+
         });
 
-        function handleChange(id) {
+        function displayActors(page) {
+            actorsList.innerHTML = "";
+            const start = (page - 1) * actorsPerPage;
+            const end = start + actorsPerPage;
+            const pageActors = actors_with_oscars.slice(start, end);
+            pageActors.forEach(actor => {
+                link_search = actor[1]
+                id_actor = actor[0]
+                response = fetch(link_search).then((response) => response.json())
+                    .then((data) => {
+                        department = data['known_for_department'];
+                        id_person = data['id'];
+                        photo = img + data['profile_path']
+                        if (data['profile_path'] == null && department == "Acting") {
+                            html = `<a onClick="handleChange(${id_person})"><div class="aimg" style="display: flex;
+                                    align-items: center;
+                                    justify-content: center; background-color: grey; float:left; height:150px">${data['name']}</div></a>`
+                        } else if (data['profile_path'] == null && department != "Acting") {
+                            html = `<a onClick="handleChange2(${id_person})"><div class="aimg" style="display: flex;
+                                    align-items: center;
+                                    justify-content: center; background-color: grey; float:left; height:150px">${data['name']}</div></a>`
+                        } else if (department == "Acting") {
+                            html = `<a onClick="handleChange(${id_person})"><div class="aimg" style="display: flex;
+                                    align-items: center;
+                                    justify-content: center; float:left; height:150px"><img class="aimg" style="margin-bottom: 0px" src="${photo}"/></div></a>`;
+                        } else {
+                            html = `<a onClick="handleChange2(${id_person})"><div class="aimg" style="display: flex;
+                                    align-items: center;
+                                    justify-content: center; float:left; height:150px;"><img class="aimg" style="margin-bottom: 0px" src="${photo}"/></div></a>`
+                        }
+                        actorsList.innerHTML += html
+                    });
+
+            });
+        }
+
+        function displayPagination() {
+            const totalPages = Math.ceil(actors_with_oscars.length / actorsPerPage);
+            pagination.innerHTML = "Pages: ";
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement("span");
+                pageBtn.innerText = i;
+                pageBtn.classList.add("pagination-btn");
+                if (i === currentPage) {
+                    pageBtn.classList.add("active");
+                }
+                pageBtn.addEventListener("click", () => {
+                    currentPage = i;
+                    displayActors(currentPage);
+                    displayPagination();
+                });
+                pagination.appendChild(pageBtn);
+            }
+        }
+
+        function handleChange(id_actor) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/person/"
-            response = fetch(link + id + api_key_actor).then((response) => response.json())
-                .then((data) => {
-                    sessionStorage.data = JSON.stringify(data);
+            response = fetch(link + id_actor + api_key_actor).then((response) => response.json())
+                .then((data2) => {
+                    sessionStorage.data = JSON.stringify(data2);
                     window.open('actors.html', "_self");
                 });
         }
 
-        function more() {
-            actors_with_oscars = actors_with_oscars.slice(100, actors_with_oscars.length);
-            load();
-        }
-
-        function load() {
-            html = `<div class="content" style="padding-bottom: 100px">
-                        <div class="tool-bar">
-                            <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
-                                margin: 10px;
-                                float: left;
-                                cursor: pointer;" /></a>
-                            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
-                            <a style="color: white;" href="all_actors.html">
-                                <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                            </a>
-                            <a style="color: white;" href="download.html">
-                                <p class="tool-bar-link" style="float:right">Download</p>
-                            </a>
-                        </div>
-                        <div class="actor">
-                            <h1 id="actor_name">Actor and Director Oscars Winners</h1>
-                        </div>`
-            html += `<div id="all_actors">`
-            temp_actors = actors_with_oscars.slice(0, 100)
-            for (actor in temp_actors) {
-                department = temp_actors[actor][2]
-                photo = temp_actors[actor][1]
-                id_actor = temp_actors[actor][0]
-                if (department == "Acting") {
-                    html += `<a onClick="handleChange(${id_actor})"><img class="aimg" src="${photo}"/></a>`;
-                } else {
-                    html += `<a onClick="handleChange2(${id_actor})"><img class="aimg" src="${photo}"/></a>`
-                }
-            }
-            html += `</div>`
-            if (actors_with_oscars.length > 100) {
-                html += `<div class="actor"><button id="surprise" onClick="more()">Load More</button></div>`
-            }
-            html += `</div>`
-            document.body.innerHTML = html
-        }
-
-        function handleChange2(id) {
+        function handleChange2(id_other) {
             const api_key_actor = "?api_key=***REMOVED***"
             const link = "https://api.themoviedb.org/3/person/"
-            response = fetch(link + id + api_key_actor).then((response) => response.json())
-                .then((data) => {
-                    sessionStorage.data2 = JSON.stringify(data);
+            response = fetch(link + id_other + api_key_actor).then((response) => response.json())
+                .then((data2) => {
+                    sessionStorage.data = JSON.stringify(data2);
                     window.open('director_result.html', "_self");
                 });
         }

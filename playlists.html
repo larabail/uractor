@@ -5,7 +5,7 @@
     <link rel="stylesheet" type="text/css" href="css/movie_db.css" />
     <link rel="stylesheet" type="text/css" href="css/addList.css" />
     <link rel="stylesheet" type="text/css" href="css/review.css" />
-    <link rel="stylesheet" type="text/css" href="css/main.css" />
+    <link rel="stylesheet" type="text/css" href="css/main2.css" />
     <link rel="icon" href="round_logo.png" />
 </head>
 
@@ -133,7 +133,7 @@
 
         function searchMovies() {
             var id = document.getElementById("backdrop2").value;
-            name = id.replace(/[^a-zA-Z\s]/g, '').replace(" ", "+")
+            name = id.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "+")
             response = fetch(search_by_name + name).then((response) => response.json())
                 .then((data) => {
                     load_profile(data, "movie")
@@ -177,7 +177,7 @@
             const accessCode = document.getElementById('accessCode2').value;
             id = sessionStorage.list_backdrop;
             name = sessionStorage.list_backdrop_name
-            name = name.replace(/[^a-zA-Z\s]/g, '').replace(" ", "-")
+            name = name.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")
             response = fetch(link + id + '-' + name + api_key_actor).then((response) => response.json())
                 .then((data) => {
                     docID = parseInt(Math.random() * 10000000);
@@ -240,8 +240,8 @@
                     <a style="color: white;" href="calendar.html">
                         <p class="tool-bar-link" style="float:right">Calendar</p>
                     </a>
-                    <a style="color: white;" href="download.html">
-                        <p class="tool-bar-link" style="float:right">Download</p>
+                    <a style="color: white;" href="oscars.html">
+                        <p class="tool-bar-link" style="float:right">Oscars</p>
                     </a>
                 `
                 } else {
@@ -252,8 +252,8 @@
                         <a style="color: white;" href="all_actors.html">
                             <p class="tool-bar-link" style="float:right">Searched Actors</p>
                         </a>
-                        <a style="color: white;" href="download.html">
-                            <p class="tool-bar-link" style="float:right">Download</p>
+                        <a style="color: white;" href="oscars.html">
+                            <p class="tool-bar-link" style="float:right">Oscars</p>
                         </a>`
                 }
             });
