@@ -21,7 +21,7 @@ function getImdbRatings(imdb_link, movie) {
         r = fetch(imdb_link).then((r) => r.json())
             .then((d) => {
                 imdb_rating = d['imdbRating'];
-                if (Object.keys(movies[movie]).includes('episode_count')) {
+                if (Object.keys(movies[movie]).includes('name')) {
                     movies[movie]["genres"].push("TV Show")
                     to_add = [movies[movie]['first_air_date'], movies[movie]['original_name'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]
                     already = false;
@@ -48,7 +48,7 @@ async function getImdbIds(movies) {
     for (movie in movies) {
         imdb_ids = []
         movieId = movies[movie]['id']
-        if (Object.keys(movies[movie]).includes('episode_count')) {
+        if (Object.keys(movies[movie]).includes('name')) {
             link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies[movie]['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
         } else {
             link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies[movie]['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
@@ -214,8 +214,8 @@ function handleChange(element, tvShow) {
             var userDoc = db.collection(uid).doc("TVShows");
             userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(element.id) })
         }
-        let reviewPopUp = document.getElementById('review-popup');
-        reviewPopUp.style.visibility = "visible"
+        const panel = document.getElementById("slideInPanel");
+        panel.style.right = "35%";
     } else {
         confirmed = confirm("Delete from watched?");
         if (confirmed) {
@@ -540,19 +540,21 @@ function load(movies, oscars) {
 function submit() {
     id_of_review = sessionStorage.review_id
     const opinion = document.getElementById('Opinion');
-    const rating = document.getElementById('Rating');
     information = {}
 
     information[id_of_review] = { 'Opinion': opinion.value, 'Rating': rating_to_add.toString() }
     var userDoc = db.collection(uid).doc("Reviews");
     userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(information) })
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "hidden"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "-35%";
+    setTimeout(function () {
+        window.location.reload();
+    }, 1000);
 }
 
 function cancel() {
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "hidden"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "-35%";
 }
 
 function seeMovie(id, title) {
