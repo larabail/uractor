@@ -1,3 +1,18 @@
+var config = {
+    apiKey: "***REMOVED***",
+    authDomain: "actordb-cf981.firebaseapp.com",
+    projectId: "actordb-cf981",
+    authDomain: "actordb-cf981.firebaseapp.com",
+    databaseURL: "https://actordb-cf981.firebaseio.com",
+    appId: "1:805906181872:web:8e901fcfe70720ec0d9c35",
+};
+
+firebase.initializeApp(config);
+const db = firebase.firestore();
+const auth = firebase.auth();
+db.settings({ timestampsInSnapshots: true });
+
+
 const loginform = document.querySelector('#login-form');
 loginform.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -32,7 +47,6 @@ signupForm.addEventListener('submit', (e) => {
         confirmation = confirm("Are you a new user? (If you're not, this will delete all your current data) Do you wish to proceed?")
         if (confirmation) {
             auth.createUserWithEmailAndPassword(email, password).then(cred => {
-                console.log(cred)
                 let data = {
                     Seen: []
                 }
@@ -53,12 +67,24 @@ signupForm.addEventListener('submit', (e) => {
                 let Country = {
                     Country: "US"
                 }
+                let FavDirectors = {
+                }
+                let FavActors = {
+                }
+                let Calendar = {
+                }
+                let Rewatched = {
+                }
                 db.collection(cred['user']['uid']).doc("Movies").set(data)
                 db.collection(cred['user']['uid']).doc("TVShows").set(tvshows)
                 db.collection(cred['user']['uid']).doc("Reviews").set(Review);
                 db.collection(cred['user']['uid']).doc("Favorites").set(Favorites);
                 db.collection(cred['user']['uid']).doc("Watchlist").set(Watchlist);
                 db.collection(cred['user']['uid']).doc("Country").set(Country);
+                db.collection(cred['user']['uid']).doc("Calendar").set(Calendar);
+                db.collection(cred['user']['uid']).doc("FavDirectors").set(FavDirectors);
+                db.collection(cred['user']['uid']).doc("FavActors").set(FavActors);
+                db.collection(cred['user']['uid']).doc("Rewatched").set(Rewatched);
                 alert("Registered! Please log in now.");
                 loginform.focus()
             });
