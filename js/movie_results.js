@@ -83,20 +83,11 @@ db.collection(uid).get().then(snapshot => {
                         sessionStorage.reviews = reviews;
                         sessionStorage.reviews_id = reviews_id;
                     }
-
                 }
             }
         }
     });
     load()
-});
-
-
-let cursorPosition = { x: 0, y: 0 };
-
-document.addEventListener('mousemove', function (e) {
-    cursorPosition.x = e.clientX;
-    cursorPosition.y = e.clientY;
 });
 
 function favorite() {
@@ -395,7 +386,6 @@ function load() {
                             times_seen_div.innerHTML = `<p id="genres">Times Seen</p><input style="padding:10px; border-radius:20px; background-color: rgba(0, 0, 0, 1); color:white; text-align:center; font-size:15px" type="number" id="myNumber" min="0" value=${timesSeen} onchange="incrementWatched(this, ${movie_id_tmdb.toString()})"></div>`
                             response = fetch(cast).then((response) => response.json())
                                 .then((data3) => {
-
                                     cast = data3['cast']
                                     crew = data3['crew']
                                     i = 0
@@ -518,7 +508,6 @@ function seeAllCast(cast, crew) {
 function submit() {
     id_of_review = sessionStorage.review_id
     const opinion = document.getElementById('Opinion');
-    const rating = document.getElementById('Rating');
     information = {}
 
     information[id_of_review] = { 'Opinion': opinion.value, 'Rating': rating_to_add.toString() }

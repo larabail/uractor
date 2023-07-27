@@ -12,575 +12,72 @@
 </head>
 
 <body>
+    <div class="slide-in-panel" id="slideInPanel" style="text-align: center;">
+        <h1 class="review_title">Add Movie Review</h1>
+        <label class="review_label" for="Opinion">Opinion</label>
+        <input class="review_input" type="text" id="Opinion" name="Opinion"><br>
+        <label class="review_label" for="Rating">Your Rating</label>
+
+        <div class="star-wrapper">
+            <a href="#" class="fas fa-star s1" id="s10" onclick="rating_star_function(10)"></a>
+            <a href="#" class="fas fa-star s2" id="s9" onclick="rating_star_function(9)"></a>
+            <a href="#" class="fas fa-star s3" id="s8" onclick="rating_star_function(8)"></a>
+            <a href="#" class="fas fa-star s4" id="s7" onclick="rating_star_function(7)"></a>
+            <a href="#" class="fas fa-star s5" id="s6" onclick="rating_star_function(6)"></a>
+            <a href="#" class="fas fa-star s6" id="s5" onclick="rating_star_function(5)"></a>
+            <a href="#" class="fas fa-star s7" id="s4" onclick="rating_star_function(4)"></a>
+            <a href="#" class="fas fa-star s8" id="s3" onclick="rating_star_function(3)"></a>
+            <a href="#" class="fas fa-star s9" id="s2" onclick="rating_star_function(2)"></a>
+            <a href="#" class="fas fa-star s10" id="s1" onclick="rating_star_function(1)"></a>
+        </div>
+        <input class="review_button" style="margin-top: 60px" type="submit" value="Submit" onclick="submit()">
+        <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
+    </div>
+    <div class="tool-bar">
+        <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+        margin: 10px;
+        float: left;
+        cursor: pointer;" /></a>
+        <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+        <a style="color: white;" href="all_actors.html">
+            <p class="tool-bar-link" style="float:right">Searched Actors</p>
+        </a>
+        <a style="color: white;" href="calendar.html">
+            <p class="tool-bar-link" style="float:right">Calendar</p>
+        </a>
+        <a style="color: white;" href="oscars.html">
+            <p class="tool-bar-link" style="float:right">Oscars</p>
+        </a>
+    </div>
+    <div id="actorContainer" class="actor"
+        style="padding: 20px;margin-top:75px;border-radius: 17px;background-position:center;background-size:cover">
+        <img id="actor_photo" src="" />
+        <h1 id="movie_title" class="white_text"></h1>
+        <h3 id="tagline" class="white_text"></h3>
+        <p id="genres" class="white_text"></p>
+        <p id="overview" class="white_text"></p>
+    </div>
+    <div id="watch-button"></div>
+    <div id="review_div"></div>
+    <div id="information"></div>
+    <div class="information"><button id="year"></button></div>
+    <div class="information"><button id="rating"></button></div>
+    <div class="information"><button id="languages"></button></div>
+    <div class="information" id="options"></div>
+    <div class="popup2" id="popup" style="position: absolute;"></div>
+    <div id="providers">
+        <p id="genres">Where to Watch?</p>
+    </div>
+    <div class="information" id="times_seen"></div>
+    <div id="cast_and_crew"></div>
+    <div id="trailer">
+        <h1 id="actor_name">Trailer</h1>
+    </div>
+    <div id="video"></div>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
-    <!--FIREBASE CODE-->
-    <script>
-        data = JSON.parse(sessionStorage.movie);
-        const api_key_actor = "?api_key=***REMOVED***"
-        const credits = "/credits?api_key=***REMOVED***"
-        const watch_providers = "/watch/providers?api_key=***REMOVED***"
-        const link = "https://api.themoviedb.org/3/person/"
-        const link2 = "https://api.themoviedb.org/3/movie/";
-        const link3 = "https://api.themoviedb.org/3/tv/";
-        const img = 'https://image.tmdb.org/t/p/original'
-        const id = "/external_ids?api_key=***REMOVED***"
-        const genresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
-        const video = "/videos?api_key=***REMOVED***"
-        complete_link_movies = (link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + api_key_actor);
-
-        movie_id_tmdb = data['id']
-        movie_id_tmdb = movie_id_tmdb.toString()
-
-        function favorite() {
-            favs = sessionStorage.favorites.split(',')
-            var userDoc = db.collection(uid).doc("Favorites");
-            userDoc.update({ 'TVShows': firebase.firestore.FieldValue.arrayUnion(movie_id_tmdb) })
-        }
-
-        function unfavorite() {
-            favs = sessionStorage.favorites.split(',')
-            newfavs = []
-            for (movie in favs) {
-                if (favs[movie] != "") {
-                    newfavs.push(favs[movie])
-                }
-            }
-            const index = newfavs.indexOf(movie_id_tmdb);
-            if (index > -1) {
-                newfavs.splice(index, 1);
-            }
-            var userDoc = db.collection(uid).doc("Favorites");
-            userDoc.update({ 'TVShows': newfavs })
-        }
-
-        function bookmark() {
-            watchL = sessionStorage.watchlist.split(',')
-            var userDoc = db.collection(uid).doc("Watchlist");
-            userDoc.update({ 'TVShows': firebase.firestore.FieldValue.arrayUnion(movie_id_tmdb) })
-        }
-
-        function unbookmark() {
-            newbookmarks = []
-            watchL = sessionStorage.watchlist.split(',')
-            for (movie in watchL) {
-                if (watchL[movie] != "") {
-                    newbookmarks.push(watchL[movie])
-                }
-            }
-            const index = watchL.indexOf(movie_id_tmdb);
-            if (index > -1) {
-                newbookmarks.splice(index, 1);
-            }
-            var userDoc = db.collection(uid).doc("Watchlist");
-            userDoc.update({ 'TVShows': newbookmarks })
-        }
-
-        function handleChange(element) {
-            id2 = "fav_" + element.id.split('_')[1]
-            const img = document.getElementById(id2);
-            if (element.checked) {
-                img.src = "src/fav_after.png.svg"
-                favorite()
-            } else {
-                img.src = "src/fav_before.png.svg"
-                unfavorite()
-            }
-        }
-
-        function handleChange2(element) {
-            id2 = "watch_" + element.id.split('_')[1]
-            const img = document.getElementById(id2);
-            if (element.checked) {
-                img.src = "src/watchlist_after.svg"
-                bookmark()
-            } else {
-                img.src = "src/watchlist_before.svg"
-                unbookmark()
-            }
-        }
-
-
-        function handleChange3(element) {
-            let popup = document.getElementById("popup");
-            id2 = "list_" + element.id.split('_')[1]
-            const img = document.getElementById(id2);
-            if (element.checked) {
-                img.src = "src/playlists_after.svg"
-                popup.classList.add("open-popup")
-
-            } else {
-                img.src = "src/playlists_before.svg"
-                popup.classList.remove("open-popup")
-            }
-        }
-
-        movies_watched = []
-
-        function divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, status_fav, status_watch, satatus_playlist) {
-            html = `<div id="information"><button id="status">${status}</button><p id="genres">${number_of_seasons} seasons with a total of ${number_of_episodes} episodes of around ${episode_run_time}</p></div>
-                                    <div id="information"><input style="display: none;" onchange='handleChange(this);' type="checkbox" id="favlable_${movie_id_tmdb}" />
-                                    <label id = "lab" for="favlable_${movie_id_tmdb}"><img style="height: 50px; cursor:pointer" id="fav_${movie_id_tmdb}" src="src/fav_${status_fav}.png.svg" /></label>
-                                    <input style="display: none;" onchange='handleChange2(this);' type="checkbox" id="save_${movie_id_tmdb}" />
-                                    <label id = "lab" for="save_${movie_id_tmdb}"><img style="height: 50px; cursor:pointer" id="watch_${movie_id_tmdb}" src="src/watchlist_${status_watch}.svg" /></label>
-                                    <input style="display: none;" onchange='handleChange3(this);' type="checkbox" id="playlist_${movie_id_tmdb}" />
-                                    <label id = "lab" for="playlist_${movie_id_tmdb}"><img style="height: 50px; cursor:pointer" id="list_${movie_id_tmdb}" src="src/playlists_${satatus_playlist}.svg" /></label></div>`
-            lists = JSON.parse(sessionStorage.my_lists)
-            html += `<div class="popup" id="popup">`
-            for (list in lists) {
-                if (lists[list][0]['TV Shows'].includes(movie_id_tmdb)) {
-                    html += `<input type="checkbox" onchange='addToList(this, ${lists[list][1]})'; id="playlist${lists[list][1]}" name="playlist${lists[list][1]}" value="${lists[list][1]}" checked>
-                        <label for="playlist${lists[list][1]}">${lists[list][0]['Name']}</label><br>`
-                } else {
-                    html += `<input type="checkbox" onchange='addToList(this, ${lists[list][1]})'; id="playlist${lists[list][1]}" name="playlist${lists[list][1]}" value="${lists[list][1]}">
-                        <label for="playlist${lists[list][1]}">${lists[list][0]['Name']}</label><br>`
-                }
-
-            }
-            html += `</div>`
-            return html;
-        }
-
-        function addToList(element, listID) {
-            var userDoc = db.collection("Watchlists").doc(listID.toString());
-            if (element.checked) {
-                userDoc.update({ "TV Shows": firebase.firestore.FieldValue.arrayUnion(movie_id_tmdb) })
-            } else {
-                db.collection("Watchlists").doc(listID.toString()).get().then(doc => {
-                    shows = doc.data()['TV Shows']
-                    const index = shows.indexOf(movie_id_tmdb);
-                    if (index > -1) {
-                        shows.splice(index, 1);
-                    }
-                    var userDoc = db.collection("Watchlists").doc(listID.toString());
-                    delete_confirm = confirm("Are you sure you want to delete this movie?");
-                    if (delete_confirm) {
-                        userDoc.update({ "TV Shows": shows })
-                    }
-                });
-            }
-
-        }
-
-        rating_to_add = 0;
-        function rating_star_function(rating) {
-            rating_to_add = rating
-            for (i = 1; i <= rating; i++) {
-                id_name = "s" + i.toString()
-                rating_star = document.getElementById(id_name);
-                rating_star.style.color = "gold";
-            }
-            if (rating != 10) {
-                for (i = rating + 1; i <= 10; i++) {
-                    id_name = "s" + i.toString()
-                    rating_star = document.getElementById(id_name);
-                    rating_star.style.color = "white";
-                }
-            }
-        }
-
-        function load() {
-            watch = (link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + watch_providers);
-            cast = link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + credits;
-            video2 = link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + video
-            imdb_id = link3 + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + id;
-            movies = []
-            movies_info = []
-            favs = sessionStorage.favorites.split(',');
-            watchL = sessionStorage.watchlist.split(',');
-
-            watched = sessionStorage.movies_watched2;
-            response = fetch(complete_link_movies).then((response) => response.json())
-                .then((data) => {
-                    back_drop = img + data['backdrop_path']
-                    if (data['poster_path'] != null) {
-                        cover = img + data['poster_path']
-                    } else {
-                        cover = 'src/question_mark.png'
-                    }
-                    tagline = data['tagline']
-                    title = data['name']
-                    genres = data['genres']
-                    overview = data['overview']
-                    languages_in_movie = data['spoken_languages']
-                    number_of_seasons = data['number_of_seasons']
-                    number_of_episodes = data['number_of_episodes']
-                    status = data['status']
-
-                    episode_run_time = data['episode_run_time']
-                    movie_genres = ""
-                    for (genre in genres) {
-                        movie_genres += genres[genre]['name']
-                        movie_genres += ", "
-                    }
-                    response = fetch(watch).then((response) => response.json())
-                        .then((data2) => {
-                            try {
-                                providers = (data2.results[country]['flatrate'])
-                            } catch {
-                                providers = []
-                            }
-
-                            provder_html = []
-                            for (provider in providers) {
-                                name = providers[provider]["provider_name"]
-                                photo = img + providers[provider]["logo_path"]
-                                providers_i_have = ["HBO Max", "Hulu", "Amazon Prime Video", "Netflix", "Disney Plus", "Peacock"]
-                                provder_html.push(`<img id="provider" src="${photo}"/>`)
-                            }
-                            movie_genres = movie_genres.substring(0, movie_genres.length - 2)
-                            overview = data['overview']
-                            status = data['status']
-                            html = `<div class="tool-bar">
-                                <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
-                                    margin: 10px;
-                                    float: left;
-                                    cursor: pointer;" /></a>
-                                <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
-                                <a style="color: white;" href="all_actors.html">
-                                    <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                                </a>
-                                <a style="color: white;" href="calendar.html">
-                                    <p class="tool-bar-link" style="float:right">Calendar</p>
-                                </a>
-                                <a style="color: white;" href="oscars.html">
-                                    <p class="tool-bar-link" style="float:right">Oscars</p>
-                                </a>
-                            </div>
-                                <div class="actor" style="padding: 20px;margin-top:75px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${back_drop});background-position:center;background-size:cover">
-                                    <img id="actor_photo" src="${cover}"/><h1 id="actor_name">${title}</h1><h3 id="tagline">${tagline}</h3><p id="genres">${movie_genres}</p><p id="genres">${overview}</p></div><div id="providers">`
-                            watched = watched.split(',');
-                            if (watched.includes(data['id'].toString())) {
-                                html += `<div id="watched"><button id="w" onClick="markUnwathced(${data['id']})">REMOVE FROM WATCHED</button></div>`
-                            } else {
-                                html += `<div id="watch-button"><button id="w" onClick="markWatched(${data['id']})">MARK AS WATCHED</button></div><div id="providers">`
-                            }
-                            if (status == "Canceled") {
-                                if (!(watchL.includes(movie_id_tmdb)) && !(favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "before", "before", "before");
-                                } else if (watchL.includes(movie_id_tmdb) && !(favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "before", "after", "before");
-                                } else if (!(watchL.includes(movie_id_tmdb)) && (favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "after", "before", "before");
-                                } else if (watchL.includes(movie_id_tmdb) && (favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "after", "after", "before");
-                                }
-                            } else if (status == "Ended") {
-                                if (!(watchL.includes(movie_id_tmdb)) && !(favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "before", "before", "before");
-                                } else if (watchL.includes(movie_id_tmdb) && !(favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "before", "after", "before");
-                                } else if (!(watchL.includes(movie_id_tmdb)) && (favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "after", "before", "before");
-                                } else if (watchL.includes(movie_id_tmdb) && (favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "after", "after", "before");
-                                }
-                            } else {
-                                if (!(watchL.includes(movie_id_tmdb)) && !(favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "before", "before", "before");
-                                } else if (watchL.includes(movie_id_tmdb) && !(favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "before", "after", "before");
-                                } else if (!(watchL.includes(movie_id_tmdb)) && (favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "after", "before", "before");
-                                } else if (watchL.includes(movie_id_tmdb) && (favs.includes(movie_id_tmdb))) {
-                                    html += divs(status, number_of_seasons, number_of_episodes, episode_run_time, movie_id_tmdb, "after", "after", "before");
-                                }
-                            }
-
-                            res = fetch(imdb_id).then((r) => r.json()).then((d) => {
-                                r = fetch('https://www.omdbapi.com/?i=' + d['imdb_id'] + '&apikey=768d2cf9').then((r) => r.json())
-                                    .then((de) => {
-                                        html += `<div id="information" style="margin-top: 20px"><button id="year">${de['Year']}</button></div>`
-                                        languages = ""
-                                        html += `<div id="information"><button id="languages">`;
-                                        for (language in languages_in_movie) {
-                                            languages += languages_in_movie[language]['english_name'] + ', ';
-                                        }
-                                        languages = languages.substring(0, languages.length - 2)
-                                        html += `${languages}</button></div>`;
-                                        html += `<div id="information"><button id="rating">IMDB: ${de['imdbRating']}</button>`
-                                        if (provder_html.length != 0) {
-                                            html += `<p id="genres">Where to Watch?</p>`
-                                        }
-                                        for (pro_html in provder_html) {
-                                            html += provder_html[pro_html];
-                                        }
-                                        if (provder_html.length == 0) {
-                                            html += `<p id="genres">Where to Watch?</p><p id="genres">Not available anywhere at this time</p>`
-                                        }
-                                        html += `</div></div></div>`
-                                        html += `<div id="cast"><h1 id="actor_name">Main Cast</h1>`
-                                        response = fetch(cast).then((response) => response.json())
-                                            .then((data3) => {
-                                                cast = data3['cast']
-                                                crew = data3['crew']
-                                                i = 0
-                                                html += `<div class="row">`;
-                                                for (actor in cast) {
-                                                    if (i <= 5) {
-                                                        name = cast[actor]['name']
-                                                        character = cast[actor]['character']
-                                                        if (cast[actor]['profile_path'] != null) {
-                                                            photo = img + cast[actor]['profile_path']
-                                                        } else {
-                                                            photo = "src/question_mark.png"
-                                                        }
-
-                                                        html += `<div class="column"><a onClick="loadActor(${cast[actor]['id']}, '${name.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace("'", "").replace(" ", "-")}')"><img src="${photo}" class="cast_photo"/></a><p id="cast_name">${name}</p><p id="cast_character">${character}</p></div>`
-                                                    }
-                                                    i++;
-                                                }
-                                                html += `</div></div>`
-                                                try {
-                                                    response = fetch(video2).then((response) => response.json())
-                                                        .then((data4) => {
-                                                            try {
-                                                                added = false;
-                                                                for (trailer in data4.results) {
-                                                                    if (data4.results[trailer]['site'] == "YouTube" && data4.results[trailer]['type'] == "Trailer" && added == false) {
-                                                                        vid = 'https://www.youtube.com/embed/' + data4.results[trailer]['key']
-                                                                        html += `<div id="trailer"><h1 id="actor_name">Trailer</h1></div><div id="video"><iframe width="860" height="515" src="${vid}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
-                                                                        added = true;
-                                                                    }
-                                                                }
-                                                                document.body.innerHTML = `<div id="review-popup"
-                                                                    style="position:fixed; visibility: hidden; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
-                                                                    <div id="review" style="margin-left: 25%; width: 50%; background-color:#1a3869; height:50%; border-radius: 17px; box-shadow:1px 1px 10px white">
-                                                                        <h1 id="actor_name">Add Movie Review</h1>
-                                                                        <label class="review_label" for="Opinion">Opinion</label>
-                                                                        <input class="review_input" type="text" id="Opinion" name="Opinion"><br>
-                                                                        <label class="review_label" for="Rating">Your Rating</label>
-
-                                                                        <div class="star-wrapper" style="margin-left: 1%">
-                                                                            <a href="#" class="fas fa-star s1" id="s10" onclick="rating_star_function(10)"></a>
-                                                                            <a href="#" class="fas fa-star s2" id="s9" onclick="rating_star_function(9)"></a>
-                                                                            <a href="#" class="fas fa-star s3" id="s8" onclick="rating_star_function(8)"></a>
-                                                                            <a href="#" class="fas fa-star s4" id="s7" onclick="rating_star_function(7)"></a>
-                                                                            <a href="#" class="fas fa-star s5" id="s6" onclick="rating_star_function(6)"></a>
-                                                                            <a href="#" class="fas fa-star s6" id="s5" onclick="rating_star_function(5)"></a>
-                                                                            <a href="#" class="fas fa-star s7" id="s4" onclick="rating_star_function(4)"></a>
-                                                                            <a href="#" class="fas fa-star s8" id="s3" onclick="rating_star_function(3)"></a>
-                                                                            <a href="#" class="fas fa-star s9" id="s2" onclick="rating_star_function(2)"></a>
-                                                                            <a href="#" class="fas fa-star s10" id="s1" onclick="rating_star_function(1)"></a>
-                                                                        </div>
-                                                                        <input class="review_button" style="margin-top: 60px" type="submit" value="Submit" onclick="submit()">
-                                                                        <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
-                                                                    </div>
-                                                                </div>`
-                                                                document.body.innerHTML += html
-                                                            } catch {
-                                                                document.body.innerHTML = `<div id="review-popup"
-                                                                    style="position:fixed; visibility: hidden; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
-                                                                    <div id="review" style="margin-left: 25%; width: 50%; background-color:#1a3869; height:50%; border-radius: 17px; box-shadow:1px 1px 10px white">
-                                                                        <h1 id="actor_name">Add Movie Review</h1>
-                                                                        <label class="review_label" for="Opinion">Opinion</label>
-                                                                        <input class="review_input" type="text" id="Opinion" name="Opinion"><br>
-                                                                        <label class="review_label" for="Rating">Your Rating</label>
-
-                                                                        <div class="star-wrapper" style="margin-left: 1%">
-                                                                            <a href="#" class="fas fa-star s1" id="s10" onclick="rating_star_function(10)"></a>
-                                                                            <a href="#" class="fas fa-star s2" id="s9" onclick="rating_star_function(9)"></a>
-                                                                            <a href="#" class="fas fa-star s3" id="s8" onclick="rating_star_function(8)"></a>
-                                                                            <a href="#" class="fas fa-star s4" id="s7" onclick="rating_star_function(7)"></a>
-                                                                            <a href="#" class="fas fa-star s5" id="s6" onclick="rating_star_function(6)"></a>
-                                                                            <a href="#" class="fas fa-star s6" id="s5" onclick="rating_star_function(5)"></a>
-                                                                            <a href="#" class="fas fa-star s7" id="s4" onclick="rating_star_function(4)"></a>
-                                                                            <a href="#" class="fas fa-star s8" id="s3" onclick="rating_star_function(3)"></a>
-                                                                            <a href="#" class="fas fa-star s9" id="s2" onclick="rating_star_function(2)"></a>
-                                                                            <a href="#" class="fas fa-star s10" id="s1" onclick="rating_star_function(1)"></a>
-                                                                        </div>
-                                                                        <input class="review_button" style="margin-top: 60px" type="submit" value="Submit" onclick="submit()">
-                                                                        <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
-                                                                    </div>
-                                                                </div>`
-                                                                document.body.innerHTML += html
-                                                            }
-
-                                                        });
-
-
-                                                } catch {
-                                                    document.body.innerHTML = `<div id="review-popup"
-                                                    style="position:fixed; visibility: hidden; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
-                                                    <div id="review" style="margin-left: 25%; width: 50%; background-color:#1a3869; height:50%; border-radius: 17px; box-shadow:1px 1px 10px white">
-                                                        <h1 id="actor_name">Add Movie Review</h1>
-                                                        <label class="review_label" for="Opinion">Opinion</label>
-                                                        <input class="review_input" type="text" id="Opinion" name="Opinion"><br>
-                                                        <label class="review_label" for="Rating">Your Rating</label>
-
-                                                        <div class="star-wrapper" style="margin-left: 1%">
-                                                            <a href="#" class="fas fa-star s1" id="s10" onclick="rating_star_function(10)"></a>
-                                                            <a href="#" class="fas fa-star s2" id="s9" onclick="rating_star_function(9)"></a>
-                                                            <a href="#" class="fas fa-star s3" id="s8" onclick="rating_star_function(8)"></a>
-                                                            <a href="#" class="fas fa-star s4" id="s7" onclick="rating_star_function(7)"></a>
-                                                            <a href="#" class="fas fa-star s5" id="s6" onclick="rating_star_function(6)"></a>
-                                                            <a href="#" class="fas fa-star s6" id="s5" onclick="rating_star_function(5)"></a>
-                                                            <a href="#" class="fas fa-star s7" id="s4" onclick="rating_star_function(4)"></a>
-                                                            <a href="#" class="fas fa-star s8" id="s3" onclick="rating_star_function(3)"></a>
-                                                            <a href="#" class="fas fa-star s9" id="s2" onclick="rating_star_function(2)"></a>
-                                                            <a href="#" class="fas fa-star s10" id="s1" onclick="rating_star_function(1)"></a>
-                                                        </div>
-                                                        <input class="review_button" type="submit" style="margin-top: 60px" value="Submit" onclick="submit()">
-                                                        <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
-                                                    </div>
-                                                </div>`
-                                                    document.body.innerHTML += html
-                                                }
-
-                                            });
-                                    });
-
-                            });
-
-                        });
-                });
-        }
-
-        function submit() {
-            id_of_review = sessionStorage.review_id
-            const opinion = document.getElementById('Opinion');
-            const rating = document.getElementById('Rating');
-            information = {}
-
-            information[id_of_review] = { 'Opinion': opinion.value, 'Rating': rating_to_add.toString() }
-            var userDoc = db.collection(uid).doc("Reviews");
-            userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(information) })
-            let reviewPopUp = document.getElementById('review-popup');
-            reviewPopUp.style.visibility = "hidden"
-        }
-
-        function cancel() {
-            let reviewPopUp = document.getElementById('review-popup');
-            reviewPopUp.style.visibility = "hidden"
-        }
-
-        function markWatched(id) {
-            var userDoc = db.collection(uid).doc("TVShows");
-            id = id.toString()
-            userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(id) })
-            sessionStorage.review_id = id.toString();
-            let reviewPopUp = document.getElementById('review-popup');
-            reviewPopUp.style.visibility = "visible"
-            //alert("Added");
-        }
-
-        function loadActor(id, name) {
-            to_search = link + id + '-' + name.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + api_key_actor;
-            response = fetch(to_search).then((response) => response.json())
-                .then((data) => {
-                    sessionStorage.data = JSON.stringify(data);
-                    window.open('actors.html', "_self");
-                });
-        }
-
-        function markUnwathced(id) {
-            confirmed = confirm("Delete from watched?");
-            if (confirmed) {
-                const index = movies_watched.indexOf(id.toString());
-                if (index > -1) {
-                    movies_watched.splice(index, 1);
-                }
-                var userDoc = db.collection(uid).doc("TVShows");
-                userDoc.update({ 'Seen': movies_watched })
-            } else {
-                element.checked = true;
-            }
-        }
-    </script>
-
-    <script>
-        uid = sessionStorage.userID;
-        var config = {
-            apiKey: "***REMOVED***",
-            authDomain: "actordb-cf981.firebaseapp.com",
-            projectId: "actordb-cf981",
-            databaseURL: "https://actordb-cf981.firebaseio.com",
-            appId: "1:805906181872:web:8e901fcfe70720ec0d9c35",
-        };
-
-        firebase.initializeApp(config);
-        const db = firebase.firestore();
-        db.settings({ timestampsInSnapshots: true });
-        //movies_watched = []
-        db.collection(uid).get().then(snapshot => {
-            //actor = JSON.parse(sessionStorage.data2)
-            data3 = snapshot.docs;
-            data3.forEach(doc => {
-                if (doc.id == "TVShows") {
-                    sessionStorage.movies_watched2 = (doc.data()["Seen"]);
-                    movies_watched = doc.data()["Seen"]
-                }
-            });
-        });
-
-        db.collection(uid).get().then(snapshot => {
-            data3 = snapshot.docs;
-            data3.forEach(doc => {
-                if (doc.id == "Watchlist") {
-                    sessionStorage.watchlist = (doc.data()["TVShows"]);
-                }
-            });
-        });
-
-        country = ""
-
-        db.collection(uid).get().then(snapshot => {
-            data3 = snapshot.docs;
-            data3.forEach(doc => {
-                if (doc.id == "Favorites") {
-                    sessionStorage.favorites = (doc.data()["TVShows"]);
-                } else if (doc.id == "Country") {
-                    country = doc.data()['Country']
-                }
-            });
-        });
-
-        my_lists = []
-        lists_already = []
-        db.collection("Watchlists").get().then(snapshot => {
-            data3 = snapshot.docs;
-            data3.forEach(doc => {
-                users = doc.data()['Users'];
-                for (user in users) {
-                    if (Object.keys(users[user]).includes(uid)) {
-                        user2 = users[user][uid]
-                        if (user2 == "Owner" || user2 == "Approved") {
-                            my_lists.push([doc.data(), doc.id])
-                        }
-                    }
-                }
-                lists_already.push(parseInt(doc.id))
-                sessionStorage.my_lists = JSON.stringify(my_lists);
-            });
-        });
-
-        db.collection(uid).get().then(snapshot4 => {
-            reviews = []
-            reviews_id = []
-            data2 = snapshot4.docs;
-            data2.forEach(review => {
-                if (review.id == "Reviews") {
-                    for (movie in review.data()) {
-                        for (key in review.data()[movie]) {
-                            for (review_id in Object.keys(review.data()[movie][key])) {
-                                id_movie = Object.keys(review.data()[movie][key])[review_id]
-                                reviews_id.push(id_movie)
-                                opinion = review.data()[movie][key][Object.keys(review.data()[movie][key])[review_id]]['Opinion']
-                                rating = review.data()[movie][key][Object.keys(review.data()[movie][key])[review_id]]['Rating']
-                                reviews.push(`${id_movie};${opinion};${rating}/`)
-                                sessionStorage.reviews = reviews;
-                                sessionStorage.reviews_id = reviews_id;
-                            }
-
-                        }
-                    }
-                }
-            });
-            load()
-        });
-    </script>
-
+    <script src="js/tvshows_result.js"></script>
 </body>
 
 </html>
