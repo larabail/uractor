@@ -7,14 +7,19 @@
 </head>
 
 <body
-    style="background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/profile_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
+    style="text-align:center; background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.7)), url('src/profile_background.png'); background-repeat: no-repeat; background-attachment: fixed; background-size: cover;">
     <div class="content">
         <div class="tool-bar">
             <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
                 margin: 10px;
                 float: left;
                 cursor: pointer;" /></a>
-            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+            <div class="dropdown">
+                <img class="profile-tool-bar" src="src/main_profile.png" style="margin-left:0"></img>
+                <div class="dropdown-content">
+                    <a onclick="logout()">Log Out</a>
+                </div>
+            </div>
             <a style="color: white;" href="all_actors.html">
                 <p class="tool-bar-link" style="float:right">Searched Actors</p>
             </a>
@@ -26,8 +31,7 @@
             </a>
         </div>
         <div style="margin-top: 100px; padding-left:0px" id="content"></div>
-        <button id="logout-button" onclick="logout()">Logout</button>
-        <div id="menu">
+        <div id="menu" style="padding-left:7.5%">
             <div class="main-item" style="background-color: #ec1d27;">
                 <a href="favourites.html"><img src="src/main_favorites.png" width="100%" />
                     <p style="color: white;"><b>Favorites</b></p>
@@ -48,20 +52,13 @@
                     <p style="color: black;"><b>Seen</b></p>
                 </a>
             </div>
+            <div class="main-item" style="background-color: #CC6E00; margin-left: 5%;">
+                <a href="calendar.html"><img src="src/main_calendar.png" width="100%" />
+                    <p style="color: black;"><b>Calendar</b></p>
+                </a>
+            </div>
         </div>
         <div>
-            <!-- <div class="profile-section" onclick="openWindow('seen.html')"
-                style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/seen_background_profile.png');background-position:center;background-size:cover">
-                <h1 style="padding-top:110px">Seen Movies</h1>
-            </div>
-            <div class="profile-section" onclick="openWindow('playlists.html')"
-                style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/watchlist_background_profile.png');background-position:center;background-size:cover">
-                <h1 style="padding-top:110px">Your Lists</h1>
-            </div>
-            <div class="profile-section" onclick="openWindow('favourites.html')"
-                style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.5)), url('src/favorites_background_profile.png');background-position:center;background-size:cover">
-                <h1 style="padding-top:110px">Favorites</h1>
-            </div> -->
             <div style="margin-top: 50px;
             width: 90%;
             margin-left: 5%;
@@ -89,8 +86,7 @@
                 <h2>Your Top Directors</h2>
             </div>
         </div>
-
-
+        </br>
     </div>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>

@@ -9,7 +9,7 @@ var config = {
 actors_with_oscars = [];
 const actorsList = document.getElementById("all_actors");
 const pagination = document.getElementById("pagination");
-const actorsPerPage = 100;
+const actorsPerPage = 99;
 let currentPage = 1;
 firebase.initializeApp(config);
 const db = firebase.firestore();

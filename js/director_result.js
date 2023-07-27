@@ -286,6 +286,29 @@ function rating_star_function(rating) {
     }
 }
 
+function divs(watchlist, favorite) {
+    html = ``
+    if (!favorite) {
+        html += `<td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
+        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td>`
+    } else {
+        html += `<td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
+        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td>`
+    }
+    if (!watchlist) {
+        html += `<td>
+        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" />
+        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td>`
+    } else {
+        html += `<td>
+        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked />
+        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td>`
+    }
+    html += `<td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>`
+    return html
+}
+
+
 function load(movies, oscars) {
     reviews = (sessionStorage.reviews)
     if (reviews.length > 0) {
@@ -346,62 +369,16 @@ function load(movies, oscars) {
                             score += 1;
                         }
                     }
-                    if (!watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" />
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (!watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked/>
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}"/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    }
+                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
+                    html += divs(watchlist_movies.includes(movie_id), favorites_movies.includes(movie_id))
                 } else {
                     if (!(genres.includes('Documentary'))) {
                         if (watchlist_movies.includes(movie_id)) {
                             score += 2;
                         }
                     }
-                    if (!watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" />
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_movies.includes(movie_id) && !favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (!watchlist_movies.includes(movie_id) && favorites_movies.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked/>
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}"/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeMovie(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    }
+                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
+                    html += divs(watchlist_movies.includes(movie_id), favorites_movies.includes(movie_id))
                 }
             } else {
                 if (watched_tvshows.includes(movie_id)) {
@@ -414,62 +391,17 @@ function load(movies, oscars) {
                             score += 1;
                         }
                     }
-                    if (!watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" />
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (!watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked/>
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}"/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    }
+                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
+                    html += divs(watchlist_tvshows.includes(movie_id), favorites_tvshows.includes(movie_id))
                 } else {
                     if (!(genres.includes('Documentary'))) {
                         if (watchlist_tvshows.includes(movie_id)) {
                             score += 2;
                         }
                     }
-                    if (!watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" />
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_tvshows.includes(movie_id) && !favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_before.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked />
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}" checked/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_after.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    } else if (!watchlist_tvshows.includes(movie_id) && favorites_tvshows.includes(movie_id)) {
-                        html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td><td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" checked/>
-                                        <label id = "lab" for="favlable_${movie_id}"><img style="height: 20px;" id="fav_${movie_id}" src="src/fav_after.png.svg" /></label></td><td>
-                                        <input style="display: none;" onchange='watch(this, ${tv_show});' type="checkbox" id="save_${movie_id}"/>
-                                        <label id = "lab" for="save_${movie_id}"><img style="height: 20px;" id="watch_${movie_id}" src="src/watchlist_before.svg" /></label></td><td><a onClick="seeTVShow(${movie_id}, '${titleToLook}')">${movie_title}</a> (${release_date})</td>
-                                `
-                    }
+                    
+                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
+                    html += divs(watchlist_tvshows.includes(movie_id), favorites_tvshows.includes(movie_id))
                 }
             }
             html += `<td>`;
