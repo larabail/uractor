@@ -5,15 +5,14 @@ loginform.addEventListener('submit', (e) => {
     const password = loginform['pass'].value;
     try {
         auth.signInWithEmailAndPassword(email, password).then(cred => {
-            alert("Logged in!");
-            console.log(cred);
-            window.open("index.html", "_self");
+            setTimeout(() => {
+                window.open("index.html", "_self");
+            }, 500); // wait for 1 second
         })
     } catch {
         alert("Check the data you inputed!");
     }
 });
-
 const forgot = document.querySelector('#forgot-form');
 forgot.addEventListener('submit', (e) => {
     e.preventDefault();

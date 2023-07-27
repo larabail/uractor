@@ -223,7 +223,7 @@
                     });
                     db.collection(user["uid"]).get().then(snapshot => {
                         if (!snapshot) {
-                            window.open('unregistered.html', '_self');
+                            window.open('index.html', '_self');
                         } else {
                             html = `
                                 <h1>Welcome ${email}!</h1>
@@ -240,7 +240,7 @@
                     });
 
                 } else {
-                    window.open('unregistered.html', '_self');
+                    window.open('index.html', '_self');
                 }
             });
         }
@@ -249,7 +249,7 @@
         }
         function logout() {
             firebase.auth().signOut().then(function () {
-                print("logged out")
+                console.log("logged out")
             }, function (error) {
                 // An error happened.
             });

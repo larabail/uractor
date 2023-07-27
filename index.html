@@ -360,16 +360,7 @@ THANK YOU FOR USING THIS WEBSITE, IT TOOK A
                 if (user) {
                     sessionStorage.userID = (user['uid']);
                 } else {
-                    document.getElementById('tool-bar').innerHTML = `<a href="index.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
-                    <button class="tool-bar-button" onclick="login()">
-                        <b>Login</b>
-                    </button>
-                    <a style="color: white;" href="all_actors.html">
-                        <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                    </a>
-                    <a style="color: white;" href="oscars.html">
-                        <p class="tool-bar-link" style="float:right">Oscars</p>
-                    </a>`
+                    login()
                 }
             });
         }
