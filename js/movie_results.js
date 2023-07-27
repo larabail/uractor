@@ -501,13 +501,13 @@ function editReview(id) {
     var userDoc = db.collection(uid).doc("Reviews");
 
     userDoc.update({ 'Seen': newReviews })
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "visible"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "0px";
 }
 
 function writeReview(id) {
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "visible"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "0px";
 }
 
 function seeAllCast(cast, crew) {
@@ -524,13 +524,19 @@ function submit() {
     information[id_of_review] = { 'Opinion': opinion.value, 'Rating': rating_to_add.toString() }
     var userDoc = db.collection(uid).doc("Reviews");
     userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(information) })
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "hidden"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "-35%";
+    setTimeout(function () {
+        window.location.reload();
+    }, 1000);
 }
 
 function cancel() {
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "hidden"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "-35%";
+    setTimeout(function () {
+        window.location.reload();
+    }, 1000);
 }
 
 function markWatched(id, title) {
@@ -538,8 +544,8 @@ function markWatched(id, title) {
     id = id.toString();
     userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(id.toString()) })
     sessionStorage.review_id = id.toString();
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "visible"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "0px";
     const options = {
         year: 'numeric',
         month: '2-digit',
@@ -573,7 +579,6 @@ function addtoCalendar(id, title, today) {
         myObject[today] = firebase.firestore.FieldValue.arrayUnion({ 'id': id, 'title': title });
         var userDoc = db.collection(uid).doc("Calendar");
         userDoc.update(myObject)
-
     }
 }
 
@@ -586,6 +591,9 @@ function markUnwatched(id) {
         }
         var userDoc = db.collection(uid).doc("Movies");
         userDoc.update({ 'Seen': movies_watched })
+        setTimeout(function () {
+            window.location.reload();
+        }, 1000);
     } else {
         element.checked = true;
     }
