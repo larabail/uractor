@@ -61,7 +61,7 @@ function addEventSubmit() {
             });
             setTimeout(function () {
                 window.location.reload();
-            }, 500);
+            }, 1000);
         });
 }
 
