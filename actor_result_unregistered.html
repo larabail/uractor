@@ -9,6 +9,9 @@
 </head>
 
 <body style="padding-top: 0px; padding-left: 50px; padding-right: 50px; padding-bottom: 10px; margin-bottom: 10px;">
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
     <script>
         // ***REMOVED***
         data = JSON.parse(sessionStorage.data);
@@ -123,28 +126,19 @@
 
         function loadScreen(movies) {
             add_to_db()
-            readTextFile("oscars_api.json", function (text) {
-                var oscars = JSON.parse(text);
-                number_of_oscars = 0;
-                name = JSON.parse(sessionStorage.data)['name']
-                person_found = ""
-                for (person in oscars) {
-                    if (oscars[person]["name"] == name) {
-                        number_of_oscars = oscars[person]['num_oscars']
-                        person_found = person;
-                        break;
-                    }
+            if (Object.keys(oscars).includes((JSON.parse(sessionStorage.data)['id']).toString())) {
+                years = oscars[(JSON.parse(sessionStorage.data)['id']).toString()]['oscars']
+                num_oscars = 0
+                for (year in years) {
+                    num_oscars += years[year].length
                 }
-                oscars_html = ``;
-                if (JSON.parse(sessionStorage.data)['id'] == oscars[person_found]['tmdb_id']) {
-                    oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
-                    for (i = 0; i < number_of_oscars; i++) {
-                        oscars_html += oscar_picture;
-                    }
-                    oscars_html += ``;
-                }
-                load(movies, oscars_html);
-            });
+            }
+            oscars_html = ``;
+            oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
+            for (i = 0; i < num_oscars; i++) {
+                oscars_html += oscar_picture;
+            }
+            oscars_html += ``;
         }
 
         function seeMovie(id, title) {
@@ -240,24 +234,6 @@
             checkboxes = document.getElementsByClassName('watched')
         }
 
-    </script>
-    <script>
-        function readTextFile(file, callback) {
-            var rawFile = new XMLHttpRequest();
-            rawFile.overrideMimeType("application/json");
-            rawFile.open("GET", file, true);
-            rawFile.onreadystatechange = function () {
-                if (rawFile.readyState === 4 && rawFile.status == "200") {
-                    callback(rawFile.responseText);
-                }
-            }
-            rawFile.send(null);
-        }
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
-    <script>
         var config = {
             apiKey: "***REMOVED***",
             authDomain: "actordb-cf981.firebaseapp.com",
@@ -276,6 +252,14 @@
                 if (doc.id == "actors") {
                     sessionStorage.actors_added = (doc.data()["added"]);
                 }
+            });
+        });
+        
+        oscars = {}
+        db.collection("Oscars").get().then(snapshot => {
+            data3 = snapshot.docs
+            data3.forEach(doc => {
+                oscars[doc.data().tmdb_id] = doc.data()
             });
         });
     </script>

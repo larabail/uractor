@@ -71,6 +71,9 @@
             background-color: black;
             margin-bottom: 20px;"></button></div>
     </div>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
     <script>
         initial_html = document.body.innerHTML;
         // ***REMOVED***
@@ -307,30 +310,20 @@
 
         function loadScreen(movies) {
             add_to_db()
-            readTextFile("oscars_api.json", function (text) {
-                var oscars = JSON.parse(text);
-                number_of_oscars = 0;
-                name = JSON.parse(sessionStorage.data)['name']
-                person_found = ""
-                for (person in oscars) {
-                    if (oscars[person]["name"] == name) {
-                        number_of_oscars = oscars[person]['num_oscars']
-                        person_found = person;
-                        break;
-                    }
+            if (Object.keys(oscars).includes((JSON.parse(sessionStorage.data)['id']).toString())) {
+                years = oscars[(JSON.parse(sessionStorage.data)['id']).toString()]['oscars']
+                num_oscars = 0
+                for (year in years) {
+                    num_oscars += years[year].length
                 }
-                oscars_html = ``;
-                if (person_found != "") {
-                    if (JSON.parse(sessionStorage.data)['id'] == oscars[person_found]['tmdb_id']) {
-                        oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
-                        for (i = 0; i < number_of_oscars; i++) {
-                            oscars_html += oscar_picture;
-                        }
-                        oscars_html += ``;
-                    }
-                }
-                load(movies, oscars_html);
-            });
+            }
+            oscars_html = ``;
+            oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
+            for (i = 0; i < num_oscars; i++) {
+                oscars_html += oscar_picture;
+            }
+            oscars_html += ``;
+            load(movies, oscars_html);
         }
 
         function add_to_db() {
@@ -651,12 +644,6 @@
                     window.open('tvshow_results.html', "_self");
                 });
         }
-
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/5.6.0/firebase-firestore.js"></script>
-    <script>
         uid = sessionStorage.userID;
         var config = {
             apiKey: "***REMOVED***",
@@ -688,6 +675,13 @@
         });
 
         rewatched_counter = {}
+        oscars = {}
+        db.collection("Oscars").get().then(snapshot => {
+            data3 = snapshot.docs
+            data3.forEach(doc => {
+                oscars[doc.data().tmdb_id] = doc.data()
+            });
+        });
 
         db.collection(uid).get().then(snapshot => {
             actor = JSON.parse(sessionStorage.data)
@@ -712,17 +706,6 @@
                 }
             });
         });
-
-        /*db.collection(uid).get().then(snapshot => {
-            actor = JSON.parse(sessionStorage.data2)
-            data3 = snapshot.docs;
-            data3.forEach(doc => {
-                if (doc.id == "TVShows") {
-                    watched_tvshows = (doc.data()["Seen"]);
-                }
-            });
-
-        });*/
 
         db.collection(uid).get().then(snapshot4 => {
             reviews = []
@@ -771,19 +754,6 @@
                     }
                 });
         });
-    </script>
-    <script>
-        function readTextFile(file, callback) {
-            var rawFile = new XMLHttpRequest();
-            rawFile.overrideMimeType("application/json");
-            rawFile.open("GET", file, true);
-            rawFile.onreadystatechange = function () {
-                if (rawFile.readyState === 4 && rawFile.status == "200") {
-                    callback(rawFile.responseText);
-                }
-            }
-            rawFile.send(null);
-        }
     </script>
 </body>
 
