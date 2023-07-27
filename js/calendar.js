@@ -37,8 +37,8 @@ db.collection(uid).get().then(snapshot => {
 });
 
 function addEventCancel() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "hidden"
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "-35%";
 }
 
 function addEventSubmit() {
@@ -59,7 +59,9 @@ function addEventSubmit() {
                     }
                 });
             });
-            alert("Added")
+            setTimeout(function () {
+                window.location.reload();
+            }, 500);
         });
 }
 
@@ -190,18 +192,24 @@ function displayMonth(month, year) {
                 movies.append(title)
                 for (item in event) {
                     const div = document.createElement('div')
-                    div.className = "movies"
+                    div.className = "movieDiv"
                     const poster = document.createElement('img')
                     id = event[item]['id']
                     response = fetch(SEARCH_MOVIE_LINK + id + API_KEY_LINK).then((response) => response.json())
                         .then((data) => {
                             poster.src = LOW_RESS_IMG_LINK + data['poster_path'] + API_KEY_LINK
                             poster.className = 'aimg'
-                            div.appendChild(poster)
-                            div.addEventListener("click", function () {
+                            poster.addEventListener("click", function () {
                                 sessionStorage.movie = JSON.stringify(data);
                                 window.open('movies_result.html', "_self");
                             })
+                            div.appendChild(poster)
+                            const optionsDiv = document.createElement('div')
+                            optionsDiv.className = 'optionsMovie'
+                            optionsDiv.innerHTML = `<a onclick="favorite(${data['id']})"><img class="optionsImage" src="src/favorites_list.png"/></a>
+                            <a onclick="markWatched(${data['id']})"><img class="optionsImage" src="src/seen_lists.png"/></a>
+                            <a onclick="removeMovie(${data['id']}, '${data['title']}')"><img class="optionsImage" src="src/delete_movie.png"/></a>`
+                            div.append(optionsDiv)
                             movies.appendChild(div)
                         });
                 }
@@ -225,6 +233,21 @@ function displayMonth(month, year) {
             }
         }
     }
+}
+
+function favorite(id) {
+    favs = sessionStorage.favorites.split(',')
+    var userDoc = db.collection(uid).doc("Favorites");
+    userDoc.update({ 'Movies': firebase.firestore.FieldValue.arrayUnion(id) })
+}
+
+function markWatched(id) {
+    var userDoc = db.collection(uid).doc("Movies");
+    id = id.toString();
+    userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(id.toString()) })
+    sessionStorage.review_id = id.toString();
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "0px";
 }
 
 // Function to get the number of days in a month
@@ -267,4 +290,65 @@ function showNextMonth() {
         currentYear++;
     }
     displayMonth(currentMonth, currentYear);
+}
+
+function submit() {
+    id_of_review = sessionStorage.review_id
+    const opinion = document.getElementById('Opinion');
+    const rating = document.getElementById('Rating');
+    information = {}
+
+    information[id_of_review] = { 'Opinion': opinion.value, 'Rating': rating_to_add.toString() }
+    var userDoc = db.collection(uid).doc("Reviews");
+    userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(information) })
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "-35%";
+}
+
+function cancel() {
+    const panel = document.getElementById("slideInPanel");
+    panel.style.right = "-35%";
+}
+
+rating_to_add = 0;
+function rating_star_function(rating) {
+    rating_to_add = rating
+    for (i = 1; i <= rating; i++) {
+        id_name = "s" + i.toString()
+        rating_star = document.getElementById(id_name);
+        rating_star.style.color = "gold";
+    }
+    if (rating != 10) {
+        for (i = rating + 1; i <= 10; i++) {
+            id_name = "s" + i.toString()
+            rating_star = document.getElementById(id_name);
+            rating_star.style.color = "white";
+        }
+    }
+}
+
+function removeMovie(id) {
+    console.log(events)
+    for (date in events) {
+        for (movie in events[date]) {
+            if (events[date][movie]["id"].toString() == id.toString()) {
+                const index = events[date].indexOf(events[date][movie]);
+                if (index > -1) {
+                    events[date].splice(index, 1);
+                }
+                delete_confirm = confirm("Are you sure you want to remove this movie from this day?")
+                if (delete_confirm) {
+                    if (events[date].length == 0) {
+                        delete events[date]
+                        console.log(events)
+                    }
+                    var userDoc = db.collection(uid).doc("Calendar")
+                    userDoc.set(events)
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 500);
+                }
+            }
+        }
+    }
 }
