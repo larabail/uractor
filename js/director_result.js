@@ -10,19 +10,20 @@ const img = 'https://image.tmdb.org/t/p/w500/'
 const img2 = 'https://image.tmdb.org/t/p/original'
 const id = "/external_ids?api_key=***REMOVED***"
 const genresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
+const movieGenresLink = "https://api.themoviedb.org/3/genre/movie/list?api_key=***REMOVED***"
+const tvGenresLink = "https://api.themoviedb.org/3/genre/tv/list?api_key=***REMOVED***"
 complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_movie);
 complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_tv)
 
-function getImdbRatings(movies, imdb_id, genres) {
+function getImdbRatings(imdb_link, movie) {
     ratings = []
     try {
-        r = fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9').then((r) => r.json())
+        r = fetch(imdb_link).then((r) => r.json())
             .then((d) => {
                 imdb_rating = d['imdbRating'];
-                ratings.push(movieId, imdb_rating);
-                if (Object.keys(movies).includes('episode_count')) {
-                    genres.push("TV Show")
-                    to_add = [movies['first_air_date'], movies['original_name'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']]
+                if (Object.keys(movies[movie]).includes('episode_count')) {
+                    movies[movie]["genres"].push("TV Show")
+                    to_add = [movies[movie]['first_air_date'], movies[movie]['original_name'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]
                     already = false;
                     for (m in movies_info) {
                         if (movies_info[m][5] == to_add[5]) {
@@ -30,51 +31,59 @@ function getImdbRatings(movies, imdb_id, genres) {
                         }
                     }
                     if (!(already)) {
-                        movies_info.push([movies['first_air_date'], movies['original_name'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']])
+                        movies_info.push([movies[movie]['first_air_date'], movies[movie]['original_name'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']])
                     }
                 } else {
-                    if (!(Object.values(movies_info).includes([movies['release_date'], movies['original_title'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']]))) {
-                        movies_info.push([movies['release_date'], movies['original_title'], movies['character'], genres, imdb_rating, movies['id'], movies['popularity'], movies['backdrop_path']])
+                    if (!(Object.values(movies_info).includes([movies[movie]['release_date'], movies[movie]['original_title'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]))) {
+                        movies_info.push([movies[movie]['release_date'], movies[movie]['original_title'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']])
                     }
                 }
-                loadScreen(movies_info)
             });
     } catch {
         // pass
     }
 }
 
-function getImdbIds(movies, genres) {
-    imdb_ids = []
-    movieId = movies['id']
-    if (Object.keys(movies).includes('episode_count')) {
-        link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
-    } else {
-        link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
+async function getImdbIds(movies) {
+    for (movie in movies) {
+        imdb_ids = []
+        movieId = movies[movie]['id']
+        if (Object.keys(movies[movie]).includes('episode_count')) {
+            link3 = ('https://api.themoviedb.org/3/tv/' + String(movieId) + '-' + movies[movie]['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "/external_ids?api_key=***REMOVED***&language=en-US")
+        } else {
+            link3 = ('https://api.themoviedb.org/3/movie/' + String(movieId) + '-' + movies[movie]['title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + "?api_key=***REMOVED***&language=en-US")
+        }
+        try {
+            r2 = await fetch(link3).then((r2) => r2.json())
+                .then(async (g) => {
+                    imdb_id = g['imdb_id'];
+                    imdb_link = 'https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9'
+                    await getImdbRatings(imdb_link, movie)
+                });
+        } catch {
+            //pass
+        }
     }
-    try {
-        r2 = fetch(link3).then((r2) => r2.json())
-            .then((g) => {
-                imdb_id = g['imdb_id'];
-                getImdbRatings(movies, imdb_id, genres)
-            });
-    } catch {
-        //pass
-    }
+
+    setTimeout(function () {
+        loadScreen(movies_info)
+        console.log(movies)
+        console.log(movies_info)
+    }, 2500);
+
 }
 
-function getGenres(movies) {
-    response3 = fetch(genresLink).then((response3) => response3.json()).then((genres) => {
+function getGenres(movies_to_get_genres) {
+    for (movie in movies_to_get_genres) {
         my_genres = []
-        for (genre in genres['genres']) {
-            for (genre2 in movies['genre_ids']) {
-                if (genres['genres'][genre]['id'] == (movies['genre_ids'][genre2])) {
-                    my_genres.push(genres['genres'][genre]['name'])
-                }
+        for (g in movies_to_get_genres[movie]["genre_ids"]) {
+            if (Object.keys(genres_in_api).includes((movies_to_get_genres[movie]["genre_ids"][g]).toString())) {
+                my_genres.push(genres_in_api[(movies_to_get_genres[movie]["genre_ids"][g]).toString()])
             }
         }
-        getImdbIds(movies, my_genres)
-    });
+        movies[movie]["genres"] = my_genres
+    }
+    getImdbIds(movies)
 }
 
 movies = []
@@ -661,7 +670,6 @@ db.collection(uid).get().then(snapshot4 => {
                 if (!(movies.includes(data['crew'][movie]))) {
                     if (data['crew'][movie]['job'] == "Director") {
                         movies.push(data['crew'][movie])
-                        getGenres(data['crew'][movie])
                     }
                 }
             }
@@ -672,8 +680,33 @@ db.collection(uid).get().then(snapshot4 => {
             for (tv_show in d['crew']) {
                 if (!(movies.includes(d['crew'][tv_show]))) {
                     movies.push(d['crew'][tv_show])
-                    getGenres(d['crew'][tv_show])
                 }
             }
         });
 });
+
+
+genres_in_api = {}
+
+response3 = fetch(movieGenresLink).then((response3) => response3.json()).then((genres) => {
+    for (genre in genres["genres"]) {
+        genres_in_api[genres["genres"][genre]["id"]] = genres["genres"][genre]["name"]
+    }
+})
+
+response3 = fetch(tvGenresLink).then((response3) => response3.json()).then((genres) => {
+    for (genre in genres["genres"]) {
+        genres_in_api[genres["genres"][genre]["id"]] = genres["genres"][genre]["name"]
+    }
+})
+
+
+setTimeout(function () {
+    getGenres(movies)
+}, 1500);
+
+
+const profile_photo = img + data['profile_path'];
+
+document.getElementById('actor_photo').src = profile_photo;
+document.getElementById('actor_name').innerHTML = data['name']
