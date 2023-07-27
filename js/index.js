@@ -25,6 +25,19 @@ H      H   EEEEEEEE   LLLLL   LLLLL   OOOOOOO
 THANK YOU FOR USING THIS WEBSITE, IT TOOK A 
             LONG TIME TO FINISH.`, "background: black; color: red", "color:none", "color:green")
 
+
+const results = document.getElementById("results");
+
+const api_key_actor = "?api_key=***REMOVED***"
+const link = "https://api.themoviedb.org/3/person/"
+const api_key_movie = '/movie_credits?api_key=***REMOVED***'
+const img = 'https://image.tmdb.org/t/p/w500/'
+const search_by_name = 'https://api.themoviedb.org/3/search/person?api_key=***REMOVED***&query='
+const linkMovie = "https://api.themoviedb.org/3/movie/"
+const search_by_nameMovie = 'https://api.themoviedb.org/3/search/movie?api_key=***REMOVED***&query='
+const linkTVSHOW = "https://api.themoviedb.org/3/tv/"
+const search_by_nameTVSHOW = 'https://api.themoviedb.org/3/search/tv?api_key=***REMOVED***&query='
+
 var config = {
     apiKey: "***REMOVED***",
     authDomain: "actordb-cf981.firebaseapp.com",
@@ -89,18 +102,6 @@ director.addEventListener("keypress", function (event) {
         document.getElementById("btn-director").click();
     }
 });
-
-const results = document.getElementById("results");
-
-const api_key_actor = "?api_key=***REMOVED***"
-const link = "https://api.themoviedb.org/3/person/"
-const api_key_movie = '/movie_credits?api_key=***REMOVED***'
-const img = 'https://image.tmdb.org/t/p/w500/'
-const search_by_name = 'https://api.themoviedb.org/3/search/person?api_key=***REMOVED***&query='
-const linkMovie = "https://api.themoviedb.org/3/movie/"
-const search_by_nameMovie = 'https://api.themoviedb.org/3/search/movie?api_key=***REMOVED***&query='
-const linkTVSHOW = "https://api.themoviedb.org/3/tv/"
-const search_by_nameTVSHOW = 'https://api.themoviedb.org/3/search/tv?api_key=***REMOVED***&query='
 
 function searchActor(element) {
     var id = element.value;

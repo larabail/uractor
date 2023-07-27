@@ -47,7 +47,22 @@
         </div>
     </div>
     <div class="content" id="content2" style="z-index: 900;">
-        <div class="tool-bar" id="tool-bar"></div>
+        <div class="tool-bar" id="tool-bar">
+            <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
+                margin: 10px;
+                float: left;
+                cursor: pointer;" /></a>
+            <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
+            <a style="color: white;" href="all_actors.html">
+                <p class="tool-bar-link" style="float:right">Searched Actors</p>
+            </a>
+            <a style="color: white;" href="calendar.html">
+                <p class="tool-bar-link" style="float:right">Calendar</p>
+            </a>
+            <a style="color: white;" href="oscars.html">
+                <p class="tool-bar-link" style="float:right">Oscars</p>
+            </a>
+        </div>
         <h1 style="margin-top: 100px;">Your Lists</h1>
         </br>
         <div id="lists0" style="width:83.5%; margin-left:8%; margin-top:1%; text-align: center;"></div>
@@ -211,52 +226,9 @@
         }
     </script>
     <script>
-        auth.onAuthStateChanged(user => {
-            if (user) {
-                userId = user['uid']
-                sessionStorage.email = (user['email'])
-            }
-            loadMain()
-        });
-
         function newList() {
             document.getElementById('adding').innerHTML = `<a onclick="joinList()" target="_blank"><img style="margin-top: 75px;" src="src/join_list.png" height="50%"/></a>
             <a onclick="addList()" target="_blank"><img style="margin-top: 75px;" src="src/new_list.png" height="50%"/></a>`;
-        }
-
-        function loadMain() {
-            auth.onAuthStateChanged(user => {
-                email = sessionStorage.email
-                if (user) {
-                    document.getElementById('tool-bar').innerHTML = `
-                    <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
-                        margin: 10px;
-                        float: left;
-                        cursor: pointer;" /></a>
-                    <a href="profile.html"><img class="profile-tool-bar" src="src/main_profile.png" /></a>
-                    <a style="color: white;" href="all_actors.html">
-                        <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                    </a>
-                    <a style="color: white;" href="calendar.html">
-                        <p class="tool-bar-link" style="float:right">Calendar</p>
-                    </a>
-                    <a style="color: white;" href="oscars.html">
-                        <p class="tool-bar-link" style="float:right">Oscars</p>
-                    </a>
-                `
-                } else {
-                    document.getElementById('tool-bar').innerHTML = `<a href="unregistered.html"><img class="logo-tool-bar" src="src/logo.png" /></a>
-                        <button class="tool-bar-button" onclick="login()">
-                            <b>Login</b>
-                        </button>
-                        <a style="color: white;" href="all_actors.html">
-                            <p class="tool-bar-link" style="float:right">Searched Actors</p>
-                        </a>
-                        <a style="color: white;" href="oscars.html">
-                            <p class="tool-bar-link" style="float:right">Oscars</p>
-                        </a>`
-                }
-            });
         }
     </script>
     <script>
