@@ -127,19 +127,19 @@ function handleChange(element, tvShow) {
 
 function loadScreen(movies) {
     add_to_db()
+    oscars_html = ``;
     if (Object.keys(oscars).includes((JSON.parse(sessionStorage.data)['id']).toString())) {
         years = oscars[(JSON.parse(sessionStorage.data)['id']).toString()]['oscars']
         num_oscars = 0
         for (year in years) {
             num_oscars += years[year].length
         }
+        oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
+        for (i = 0; i < num_oscars; i++) {
+            oscars_html += oscar_picture;
+        }
+        oscars_html += ``;
     }
-    oscars_html = ``;
-    oscar_picture = `<img id="oscar" src="src/oscar2.png"/>`;
-    for (i = 0; i < num_oscars; i++) {
-        oscars_html += oscar_picture;
-    }
-    oscars_html += ``;
     load(movies, oscars_html);
 }
 
