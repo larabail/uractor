@@ -215,7 +215,7 @@ function handleChange(element, tvShow) {
             userDoc.update({ 'Seen': firebase.firestore.FieldValue.arrayUnion(element.id) })
         }
         const panel = document.getElementById("slideInPanel");
-        panel.style.right = "35%";
+        panel.style.right = "0px";
     } else {
         confirmed = confirm("Delete from watched?");
         if (confirmed) {

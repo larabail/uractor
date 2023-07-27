@@ -33,6 +33,7 @@ my_lists = []
 reviews_id = []
 reviews = []
 lists_already = []
+
 db.collection("Watchlists").get().then(snapshot => {
     data3 = snapshot.docs;
     data3.forEach(doc => {
@@ -49,6 +50,7 @@ db.collection("Watchlists").get().then(snapshot => {
         sessionStorage.my_lists = JSON.stringify(my_lists);
     });
 });
+
 db.collection(uid).get().then(snapshot => {
     data3 = snapshot.docs;
     data3.forEach(doc => {
@@ -603,4 +605,3 @@ function loadDirector(id, name) {
             window.open('director_result.html', "_self");
         });
 }
-
