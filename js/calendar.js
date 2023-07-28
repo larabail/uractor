@@ -208,7 +208,7 @@ function displayMonth(month, year) {
                             optionsDiv.className = 'optionsMovie'
                             optionsDiv.innerHTML = `<a onclick="favorite(${data['id']})"><img class="optionsImage" src="src/favorites_list.png"/></a>
                             <a onclick="markWatched(${data['id']})"><img class="optionsImage" src="src/seen_lists.png"/></a>
-                            <a onclick="removeMovie(${data['id']}, '${data['title']}')"><img class="optionsImage" src="src/delete_movie.png"/></a>`
+                            <a onclick="removeMovie(${data['id']}, '${data['title']}', '${formatDate(date)}')"><img class="optionsImage" src="src/delete_movie.png"/></a>`
                             div.append(optionsDiv)
                             movies.appendChild(div)
                         });
@@ -327,28 +327,29 @@ function rating_star_function(rating) {
     }
 }
 
-function removeMovie(id) {
+function removeMovie(id, title, date) {
     console.log(events)
-    for (date in events) {
-        for (movie in events[date]) {
-            if (events[date][movie]["id"].toString() == id.toString()) {
-                const index = events[date].indexOf(events[date][movie]);
-                if (index > -1) {
-                    events[date].splice(index, 1);
-                }
-                delete_confirm = confirm("Are you sure you want to remove this movie from this day?")
-                if (delete_confirm) {
-                    if (events[date].length == 0) {
-                        delete events[date]
-                        console.log(events)
-                    }
-                    var userDoc = db.collection(uid).doc("Calendar")
-                    userDoc.set(events)
-                    setTimeout(function () {
-                        window.location.reload();
-                    }, 500);
-                }
+    for (movie in events[date]) {
+        if (events[date][movie]["id"].toString() == id.toString()) {
+            const index = events[date].indexOf(events[date][movie]);
+            if (index > -1) {
+                events[date].splice(index, 1);
             }
+            delete_confirm = confirm("Are you sure you want to remove this movie from this day?")
+            if (delete_confirm) {
+                if (events[date].length == 0) {
+                    delete events[date]
+                    console.log(events)
+                }
+                var userDoc = db.collection(uid).doc("Calendar")
+                userDoc.set(events)
+                setTimeout(function () {
+                    window.location.reload();
+                }, 500);
+            } else {
+                break
+            }
+            break
         }
     }
 }
