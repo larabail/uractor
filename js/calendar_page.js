@@ -335,7 +335,7 @@ function removeMovie(id, title, date) {
             if (index > -1) {
                 events[date].splice(index, 1);
             }
-            delete_confirm = confirm("Are you sure you want to remove this movie from this day?")
+            delete_confirm = confirm(`Are you sure you want to remove ${title} from ${date}?`)
             if (delete_confirm) {
                 if (events[date].length == 0) {
                     delete events[date]
