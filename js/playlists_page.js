@@ -227,6 +227,7 @@ function loadLists(my_lists) {
                             `
                         if (i2 == 2) {
                             j2++;
+                            i2 = 0
                         }
                         const lists_div = document.getElementById(`lists${j2}`);
                         lists_div.innerHTML += div;
