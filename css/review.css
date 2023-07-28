@@ -1,17 +1,15 @@
 .star-wrapper {
-    top: 330px;
     left: 0;
     width: 100%;
-    position: absolute;
     direction: rtl;
 }
 
 .star-wrapper a {
-    font-size: 2em;
+    font-size: 1.5em;
     color: #fff;
     text-decoration: none;
     transition: all 0.5s;
-    margin: 4px;
+    margin: 2px;
 }
 
 .star-wrapper a:hover {
@@ -74,22 +72,23 @@
 }
 
 .review_label {
-    width: 95%;
+    width: 70%;
     margin-left: 2%;
     font-size: large;
-    padding: 12px 20px;
+    padding: 5px 5px;
     margin: 8px 0;
     display: inline-block;
     border-radius: 4px;
+    border: 1px solid #ccc;
     box-sizing: border-box;
     color: white;
 }
 
 .review_input {
-    width: 95%;
+    width: 70%;
     height: 50px;
     margin-left: 2%;
-    padding: 12px 20px;
+    padding: 5px 5px;
     margin: 8px 0;
     display: inline-block;
     border-radius: 4px;
@@ -102,7 +101,6 @@
     font-size: 14pt;
     color: white;
     padding: 14px 20px;
-    margin-top: 8px;
     border: none;
     border-radius: 4px;
     cursor: pointer;
@@ -110,15 +108,18 @@
 
 .review_title {
     color: white;
-    margin-top: 100px;
+    margin-top: 50px;
 }
 
 .slide-in-panel {
+    overflow-y: scroll;
     position: fixed;
     top: 0;
     right: -35%;
     width: 35%;
     height: 100%;
     background-color: black;
+    text-align: center; 
+    z-index: 950;
     transition: right 0.3s ease-out;
 }

@@ -1,6 +1,6 @@
 function addMovie() {
-    let reviewPopUp = document.getElementById('add-movie-popup');
-    reviewPopUp.style.visibility = "visible"
+    let add_movie_panel = document.getElementById('add-movie-slide-in-panel');
+    add_movie_panel.style.right = "0px"
 }
 
 const search_by_name = 'https://api.themoviedb.org/3/search/movie?api_key=***REMOVED***&query='
@@ -105,25 +105,19 @@ db.collection("Watchlists").get().then(snapshot => {
             if (Object.keys(users[user]).includes(uid)) {
                 user2 = users[user][uid]
                 if ((user2 == "Owner" || user2 == "Approved") && doc.id == listID) {
-                    document.body.innerHTML += `<div id="review-popup2"
-                                                    style="position:fixed; visibility: hidden; z-index: 950; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
-                                                    <div id="review"
-                                                        style="margin-left: 25%; width: 50%; background-color:#1a3869; height:fit-content; border-radius: 17px; box-shadow:1px 1px 10px white">
-                                                        <div id="add">
-                                                            <h1 id="actor_name">Edit List</h1>
-                                                            <label class="add_label" for="name2">List Name</label>
-                                                            <input class="add_input" type="text" id="name2" name="name2" value=${doc.data()['Name']}><br>
-                                                            <label class="add_label" for="backdrop2">Name of The Movie You'd Like as Cover</label>
-                                                            <input class="add_input" type="text" id="backdrop2" name="backdrop2" onkeyup="searchMovies2()"><br>
-                                                            <label class="add_label" for="name">Select Only One Title</label>
-                                                            <div id="actors2" style="overflow-y:scroll;width:70%; margin-left:17%; margin-top:2%; height: 150px;">
-                                                            </div>
-                                                            <label class="add_label" for="accessCode2">Access Code For Other People</label>
-                                                            <input class="add_input" type="text" id="accessCode2" name="accessCode2" value=${doc.data()['AccessCode']}><br>
-                                                            <input class="add_button" type="submit" value="Modify" onclick="addListSubmit()">
-                                                            <input class="add_button" type="submit" value="Cancel" onclick="addListSubmitCancel()">
-                                                        </div>
+                    document.body.innerHTML += `<div id="slide-in-panel-edit-list" class="slide-in-panel" style="text-align: center; z-index: 950;">
+                                                    <h1 class="review_title">Edit List</h1>
+                                                    <label class="add_label" for="name2">List Name</label>
+                                                    <input class="add_input" type="text" id="name2" name="name2" value="${doc.data()['Name']}"><br>
+                                                    <label class="add_label" for="backdrop2">Name of The Movie You'd Like as Cover</label>
+                                                    <input class="add_input" type="text" id="backdrop2" name="backdrop2" onkeyup="searchMovies2()"><br>
+                                                    <label class="add_label" for="name">Select Only One Title</label>
+                                                    <div id="actors2" style="overflow-y:scroll;width:70%; margin-left:17%; margin-top:2%; height: 150px;">
                                                     </div>
+                                                    <label class="add_label" for="accessCode2">Access Code For Other People</label>
+                                                    <input class="add_input" type="text" id="accessCode2" name="accessCode2" value=${doc.data()['AccessCode']}><br>
+                                                    <input class="add_button" type="submit" value="Modify" onclick="addListSubmit()">
+                                                    <input class="add_button" type="submit" value="Cancel" onclick="addListSubmitCancel()">
                                                 </div>
                                                 <div class="actor" style="width:100%;padding-bottom:10%;padding-top:10%;margin-top:75px;
                                                 margin-bottom: 20px;border-radius: 17px;background-image: linear-gradient(rgba(0,0,0,0.8), 
@@ -216,6 +210,9 @@ function removeMovie(id) {
         delete_confirm = confirm("Are you sure you want to delete this movie?");
         if (delete_confirm) {
             userDoc.update({ "Movies": movies })
+            setTimeout(function () {
+                window.location.reload();
+            }, 1000);
         }
     });
 }
@@ -236,7 +233,7 @@ function markWatched(id) {
 }
 
 function addListSubmitCancel() {
-    const panel = document.getElementById("slideInPanel");
+    const panel = document.getElementById("slide-in-panel-edit-list");
     panel.style.right = "-35%";
 }
 
@@ -276,13 +273,13 @@ function load_profile2(data) {
 }
 
 function edit() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "visible"
+    let edit_list_panel = document.getElementById('slide-in-panel-edit-list');
+    edit_list_panel.style.right = "0px"
 }
 
 function addListSubmit() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "hidden"
+    let edit_list_panel = document.getElementById('slide-in-panel-edit-list');
+    edit_list_panel.style.right = "-35%"
     const name2 = document.getElementById('name2').value;
     const accessCode = document.getElementById('accessCode2').value;
     id = sessionStorage.list_backdrop;
@@ -352,6 +349,9 @@ function removeShow(id) {
         delete_confirm = confirm("Are you sure you want to delete this show?");
         if (delete_confirm) {
             userDoc.update({ "TV Shows": movies })
+            setTimeout(function () {
+                window.location.reload();
+            }, 1000);
         }
     });
 }
@@ -373,13 +373,13 @@ function markWatchedShow(id) {
 }
 
 function cancel2() {
-    let reviewPopUp = document.getElementById('add-movie-popup');
-    reviewPopUp.style.visibility = "hidden"
+    let add_movie_panel = document.getElementById('add-movie-slide-in-panel');
+    add_movie_panel.style.right = "-35%"
 }
 
 function submit2() {
-    let reviewPopUp = document.getElementById('add-movie-popup');
-    reviewPopUp.style.visibility = "hidden"
+    let add_movie_panel = document.getElementById('add-movie-slide-in-panel');
+    add_movie_panel.style.right = "-35%"
     type = document.getElementById('type').value;
     id2 = sessionStorage.id_movie_to_add
     var userDoc = db.collection("Watchlists").doc(listID);
@@ -388,6 +388,9 @@ function submit2() {
     } else {
         userDoc.update({ "TV Shows": firebase.firestore.FieldValue.arrayUnion(id2) })
     }
+    setTimeout(function () {
+        window.location.reload();
+    }, 1000);
 }
 
 function load_profile(data, type) {

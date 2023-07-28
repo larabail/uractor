@@ -17,7 +17,6 @@
         <label class="review_label" for="Opinion">Opinion</label>
         <input class="review_input" type="text" id="Opinion" name="Opinion"><br>
         <label class="review_label" for="Rating">Your Rating</label>
-
         <div class="star-wrapper">
             <a href="#" class="fas fa-star s1" id="s10" onclick="rating_star_function(10)"></a>
             <a href="#" class="fas fa-star s2" id="s9" onclick="rating_star_function(9)"></a>
@@ -30,29 +29,23 @@
             <a href="#" class="fas fa-star s9" id="s2" onclick="rating_star_function(2)"></a>
             <a href="#" class="fas fa-star s10" id="s1" onclick="rating_star_function(1)"></a>
         </div>
-        <input class="review_button" style="margin-top: 60px" type="submit" value="Submit" onclick="submit()">
+        <input class="review_button" type="submit" value="Submit" onclick="submit()">
         <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
     </div>
-    <div id="add-movie-popup"
-        style="position:fixed; visibility: hidden; z-index: 950; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
-        <div id="review"
-            style="margin-left: 25%; width: 50%; background-color:#1e691a; height:fit-content; border-radius: 17px; box-shadow:1px 1px 10px white">
-            <div id="add">
-                <h1 id="actor_name">Add Movie or TV Show</h1>
-                <label class="add_label" for="name">What are you adding?</label>
-                <select id="type" style="width: 70%; height: 40px; padding:10px; border-radius: 10px;">
-                    <option value="movie" selected>Movie</option>
-                    <option value="tvshow">TV Show</option>
-                </select>
-                <label class="add_label" for="name">Name</label>
-                <input class="add_input" type="text" id="name" name="name" onkeyup="searchMovies()"><br>
-                <label class="add_label" for="name">Select Only One Title</label>
-                <div id="actors" style="overflow-y:scroll;width:70%; margin-left:17%; margin-top:2%; height: 250px;">
-                </div>
-                <input class="add_button" type="submit" value="Add" onclick="submit2()">
-                <input class="add_button" type="submit" value="Cancel" onclick="cancel2()">
-            </div>
+    <div class="slide-in-panel" id="add-movie-slide-in-panel" >
+        <h1 class="review_title">Add Movie or TV Show</h1>
+        <label class="add_label" for="name">What are you adding?</label>
+        <select id="type" style="width: 70%; height: 40px; padding:10px; border-radius: 10px;">
+            <option value="movie" selected>Movie</option>
+            <option value="tvshow">TV Show</option>
+        </select>
+        <label class="add_label" for="name">Name</label>
+        <input class="add_input" type="text" id="name" name="name" onkeyup="searchMovies()"><br>
+        <label class="add_label" for="name">Select Only One Title</label>
+        <div id="actors" style="overflow-y:scroll;width:70%; margin-left:17%; margin-top:2%; height: 250px;">
         </div>
+        <input class="add_button" type="submit" value="Add" onclick="submit2()">
+        <input class="add_button" type="submit" value="Cancel" onclick="cancel2()">
     </div>
     <div class="tool-bar" style="z-index: 900;">
         <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
