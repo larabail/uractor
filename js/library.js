@@ -180,7 +180,7 @@ function addDivs(my_lists) {
     if (my_lists.length >= 3) {
         for (x = 2; x < my_lists.length; x += 2) {
             html += `<div id="lists${i}" style="display: flex;"></div>`
-            i++
+            i ++
         }
     }
     document.getElementById('content2').innerHTML += html
@@ -205,32 +205,28 @@ function loadLists(my_lists) {
                         } else {
                             profile_photo = 'https://image.tmdb.org/t/p/w500/' + my_lists[list][listInfo]['CoverPhoto'];
                         }
-                        div = `<div id="${id}" 
-                                style="
-                                height: 300px;
-                                width: 45%;
-                                margin-bottom: 50px;
-                                position: relative;
-                                padding: 0px;
-                                float: left;
-                                background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(${profile_photo});
-                                box-shadow: 0px 0px 6px #C2C2C2;
-                                background-size: cover;
-                                background-position: center;
-                                border-radius: 16px;
-                                margin-left: 50px;">
-                                <a onclick="seeList(self)" id="some_id" style="cursor: pointer;">
-                                    <h3 style="width:max-content;position:absolute;font-size:30px;bottom:20px; right:20px;color:white">
-                                    ${my_lists[list][listInfo]['Name']}</h3>
-                                </a>
-                            </div >
-                            `
+                        div = document.createElement("div");
+                        div.style.height = "300px";
+                        div.style.width = "45%"
+                        div.style.marginBottom = "50px"
+                        div.style.position = "relative"
+                        div.style.padding = "0px"
+                        div.style.float = "left"
+                        div.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(${profile_photo})`
+                        div.style.boxShadow = "0px 0px 6px #C2C2C2"
+                        div.style.backgroundSize = "cover"
+                        div.style.backgroundPosition = "center"
+                        div.style.borderRadius = "16px"
+                        div.style.marginLeft = "50px"
+                        div.innerHTML = `<a onclick="seeList(this)" id="${id}" style="cursor: pointer;"><h3 
+                        style="width:max-content;position:absolute;font-size:30px;bottom:20px; right:20px;color:white">
+                        ${my_lists[list][listInfo]['Name']}</h3></a>`;
                         if (i2 == 2) {
                             j2++;
                             i2 = 0
                         }
                         const lists_div = document.getElementById(`lists${j2}`);
-                        lists_div.innerHTML += div;
+                        lists_div.appendChild(div);
                         lists_added.push(id)
                     }
                 }
