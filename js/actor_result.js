@@ -24,27 +24,38 @@ function add_to_db() {
     }
 }
 
+movies_info = []
+
 function getImdbRatings(imdb_link, movie) {
     ratings = []
     try {
         r = fetch(imdb_link).then((r) => r.json())
             .then((d) => {
                 imdb_rating = d['imdbRating'];
-                if (Object.keys(movies[movie]).includes('name')) {
+                if (Object.keys(movies[movie]).includes('original_name')) {
                     movies[movie]["genres"].push("TV Show")
+                    already = false
                     to_add = [movies[movie]['first_air_date'], movies[movie]['original_name'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]
-                    already = false;
-                    for (m in movies_info) {
-                        if (movies_info[m][5] == to_add[5]) {
+                    for (item in movies_info) {
+                        if (movies_info[item][1] == item_to_add[1] && movies_info[item][4] == item_to_add[4]) {
                             already = true
+                            break;
                         }
                     }
-                    if (!(already)) {
-                        movies_info.push([movies[movie]['first_air_date'], movies[movie]['original_name'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']])
+                    if (!already && movies[movie]['original_name'] != null) {
+                        movies_info.push(to_add)
                     }
                 } else {
-                    if (!(Object.values(movies_info).includes([movies[movie]['release_date'], movies[movie]['original_title'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]))) {
-                        movies_info.push([movies[movie]['release_date'], movies[movie]['original_title'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']])
+                    already = false
+                    item_to_add = [movies[movie]['release_date'], movies[movie]['original_title'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]
+                    for (item in movies_info) {
+                        if (movies_info[item][1] == item_to_add[1] && movies_info[item][4] == item_to_add[4]) {
+                            already = true
+                            break;
+                        }
+                    }
+                    if (!already  && movies[movie]['original_title'] != null) {
+                        movies_info.push(item_to_add)
                     }
                 }
             });
@@ -53,7 +64,7 @@ function getImdbRatings(imdb_link, movie) {
     }
 }
 
-async function getImdbIds(movies) {
+async function getImdbIds() {
     for (movie in movies) {
         imdb_ids = []
         movieId = movies[movie]['id']
@@ -75,24 +86,23 @@ async function getImdbIds(movies) {
     }
 
     setTimeout(function () {
-        loadScreen(movies_info)
-        console.log(movies)
-        console.log(movies_info)
+        loadScreen()
     }, 2500);
 
 }
 
-function getGenres(movies_to_get_genres) {
-    for (movie in movies_to_get_genres) {
+async function getGenres() {
+    for (movie in movies) {
         my_genres = []
-        for (g in movies_to_get_genres[movie]["genre_ids"]) {
-            if (Object.keys(genres_in_api).includes((movies_to_get_genres[movie]["genre_ids"][g]).toString())) {
-                my_genres.push(genres_in_api[(movies_to_get_genres[movie]["genre_ids"][g]).toString()])
+        for (g in movies[movie]["genre_ids"]) {
+            if (Object.keys(genres_in_api).includes((movies[movie]["genre_ids"][g]).toString())) {
+                my_genres.push(genres_in_api[(movies[movie]["genre_ids"][g]).toString()])
             }
         }
         movies[movie]["genres"] = my_genres
     }
-    getImdbIds(movies)
+    await getImdbIds()
+    console.log(movies)
 }
 
 function handleChange(element, tvShow) {
@@ -137,7 +147,7 @@ function handleChange(element, tvShow) {
 
 movies_oscars = []
 
-function loadScreen(movies) {
+function loadScreen() {
     add_to_db()
     oscars_html = ``;
     if (Object.keys(oscars).includes((JSON.parse(sessionStorage.data)['id']).toString())) {
@@ -154,7 +164,7 @@ function loadScreen(movies) {
         }
         oscars_html += ``;
     }
-    load(movies, oscars_html);
+    load(oscars_html);
 }
 
 function seeMovie(id, title) {
@@ -335,7 +345,7 @@ function divs(watchlist, favorite, role) {
     return html
 }
 
-function load(movies, oscars) {
+function load(oscars) {
     reviews = (sessionStorage.reviews)
     try {
         if (reviews.length > 0) {
@@ -361,26 +371,26 @@ function load(movies, oscars) {
     html = ``
     html += `<div id="movies" style="margin-top: 50px"><table id="movies_table"><tr><th>Watched</th><th>Favorites</th><th>Watchlist</th>
                     <th>Title</th><th>Role</th><th>Genre</th><th>Rating</th></tr>`;
-    movies.sort()
+                    movies_info.sort()
     stats = 0;
     score = 0;
     totalMovies = 0;
     most_popular_popularity = 0
     most_popular_backdrop = ""
 
-    for (movie in movies) {
-        popularity = movies[movie][6]
-        imdb_rating = movies[movie][4]
-        movie_title = movies[movie][1];
-        movie_id = movies[movie][5]
-        role = movies[movie][2]
-        genres = movies[movie][3]
-        if ((parseInt(imdb_rating) > most_popular_popularity) && (movies[movie][7] != null) && !(role.includes("Self")) && !(role.includes(data['name'])) && !(genres.includes('Documentary')) && !(genres.includes('TV Show'))) {
+    for (movie in movies_info) {
+        popularity = movies_info[movie][6]
+        imdb_rating = movies_info[movie][4]
+        movie_title = movies_info[movie][1];
+        movie_id = movies_info[movie][5]
+        role = movies_info[movie][2]
+        genres = movies_info[movie][3]
+        if ((parseInt(imdb_rating) > most_popular_popularity) && (movies_info[movie][7] != null) && !(role.includes("Self")) && !(role.includes(data['name'])) && !(genres.includes('Documentary')) && !(genres.includes('TV Show'))) {
             most_popular_popularity = imdb_rating
-            most_popular_backdrop = img2 + movies[movie][7]
+            most_popular_backdrop = img2 + movies_info[movie][7]
         }
         titleToLook = movie_title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")
-        release_date = movies[movie][0];
+        release_date = movies_info[movie][0];
 
         tv_show = genres.includes("TV Show")
 
@@ -583,11 +593,10 @@ db.collection(uid).get().then(snapshot => {
     });
 });
 movies = []
-movies_info = []
+reviews = []
+reviews_id = []
 
 db.collection(uid).get().then(snapshot4 => {
-    reviews = []
-    reviews_id = []
     data2 = snapshot4.docs;
     data2.forEach(review => {
         if (review.id == "Reviews") {
@@ -607,7 +616,11 @@ db.collection(uid).get().then(snapshot4 => {
             }
         }
     });
-    response = fetch(complete_link_movies).then((response) => response.json())
+
+});
+
+const getFromFirebase = async () => {
+    response = fetch(complete_link_movies).then(async (response) => await response.json())
         .then((data) => {
             for (movie in data['cast']) {
                 if (!(movies.includes(data['cast'][movie]))) {
@@ -615,16 +628,15 @@ db.collection(uid).get().then(snapshot4 => {
                 }
             }
         });
-
-    r = fetch(complete_link_tv).then((r) => r.json())
-        .then((d) => {
-            for (tv_show in d['cast']) {
-                if (!(movies.includes(d['cast'][tv_show]))) {
-                    movies.push(d['cast'][tv_show])
+    response = fetch(complete_link_tv).then(async (response) => await response.json())
+        .then((data) => {
+            for (tv_show in data['cast']) {
+                if (!(movies.includes(data['cast'][tv_show]))) {
+                    movies.push(data['cast'][tv_show])
                 }
             }
         });
-});
+}
 
 genres_in_api = {}
 
@@ -641,10 +653,15 @@ response3 = fetch(tvGenresLink).then((response3) => response3.json()).then((genr
 })
 
 
-setTimeout(function () {
-    getGenres(movies)
-}, 1500);
+const myFunction = async () => {
+    console.log("GETTING FROM FIREBASE...")
+    await getFromFirebase()
+    setTimeout(function () {
+        getGenres()
+    }, 1500);
+};
 
+myFunction();
 const profile_photo = img + data['profile_path'];
 
 document.getElementById('actor_photo').src = profile_photo;
