@@ -36,14 +36,12 @@ db.collection(uid).get().then(snapshot => {
     });
 });
 
+let addMoviePanel = document.getElementById('add-movie-to-calendar-panel');
 function addEventCancel() {
-    const panel = document.getElementById("slideInPanel");
-    panel.style.right = "-35%";
+    addMoviePanel.style.right = "-35%"
 }
-
 function addEventSubmit() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "hidden"
+    addMoviePanel.style.right = "-35%"
     const date = document.getElementById('date').value;
     id = sessionStorage.list_backdrop;
     name = sessionStorage.list_backdrop_name
@@ -120,8 +118,7 @@ function load_movie2(id, title) {
 
 
 function addEvent() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "visible"
+    addMoviePanel.style.right = "0px"
 }
 
 const monthYearElement = document.getElementById('month-year');

@@ -34,23 +34,17 @@
         <input class="review_button" style="margin-top: 60px" type="submit" value="Submit" onclick="submit()">
         <input class="review_button" type="submit" style="margin-top: 20px" value="Not now" onclick="cancel()">
     </div>
-    <div id="review-popup2"
-        style="position:fixed; visibility: hidden; z-index: 1000; margin:0; width:100%; height:100%; background-color: rgba(0, 0, 0, 0.849); text-align: center; color:white">
-        <div id="review"
-            style="margin-left: 25%; width: 50%; background-color:#1a3869; height:fit-content; border-radius: 17px; box-shadow:1px 1px 10px white">
-            <div id="add">
-                <h1 id="actor_name">Add Movie To Calendar</h1>
-                <label class="add_label" for="date">Date (yyyy-mm-dd)</label>
-                <input class="add_input" type="text" id="date" name="date"><br>
-                <label class="add_label" for="backdrop2">Name of The Movie You've Watched</label>
-                <input class="add_input" type="text" id="backdrop2" name="backdrop2" onkeyup="searchMovies2()"><br>
-                <label class="add_label" for="name">Select Only One Title</label>
-                <div id="actors2" style="overflow-y:scroll;width:70%; margin-left:17%; margin-top:2%; height: 150px;">
-                </div>
-                <input class="add_button" type="submit" value="Add Movie" onclick="addEventSubmit()">
-                <input class="add_button" type="submit" value="Cancel" onclick="addEventCancel()">
-            </div>
+    <div class="slide-in-panel" id="add-movie-to-calendar-panel" style="text-align: center;">
+        <h1 class="review_title">Add Movie To Calendar</h1>
+        <label class="add_label" for="date">Date (yyyy-mm-dd)</label>
+        <input class="add_input" type="text" id="date" name="date"><br>
+        <label class="add_label" for="backdrop2">Name of The Movie You've Watched</label>
+        <input class="add_input" type="text" id="backdrop2" name="backdrop2" onkeyup="searchMovies2()"><br>
+        <label class="add_label" for="name">Select Only One Title</label>
+        <div id="actors2" style="overflow-y:scroll;width:70%; margin-left:17%; margin-top:2%; height: 150px;">
         </div>
+        <input class="add_button" type="submit" value="Add Movie" onclick="addEventSubmit()">
+        <input class="add_button" type="submit" value="Cancel" onclick="addEventCancel()">
     </div>
     <div class="tool-bar">
         <a href="index.html"><img class="logo-tool-bar" src="src/logo.png" style="height: 90%;
