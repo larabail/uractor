@@ -40,19 +40,18 @@ inital_html = document.getElementById('content')
 
 const search_by_name = 'https://api.themoviedb.org/3/search/movie?api_key=***REMOVED***&query='
 const img = 'https://image.tmdb.org/t/p/original'
+let addListPanel = document.getElementById('add-list-panel');
+let joinListPanel = document.getElementById('join-list-panel');
 
 function addListSubmitCancel() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "hidden"
+    addListPanel.style.right = "-35%"
 }
 
 function cancel() {
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "hidden"
+    joinListPanel.style.right = "-35%"
 }
 function submit() {
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "hidden"
+    joinListPanel.style.right = "-35%"
     const passcode = document.getElementById("passcode").value;
     const name = document.getElementById("name").value;
     db.collection("Watchlists").get().then(snapshot => {
@@ -112,8 +111,7 @@ function load_profile(data) {
 }
 
 function addListSubmit() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "hidden"
+    addListPanel.style.right = "-35%"
     const name2 = document.getElementById('name2').value;
     const accessCode = document.getElementById('accessCode2').value;
     id = sessionStorage.list_backdrop;
@@ -155,13 +153,12 @@ function newList() {
     <a onclick="addList()" target="_blank"><img style="margin-top: 2%;" src="src/new_list.png" height="50%"/></a>`;
 }
 function addList() {
-    let reviewPopUp = document.getElementById('review-popup2');
-    reviewPopUp.style.visibility = "visible"
+    addListPanel.style.right = "0px"
 }
 function joinList() {
-    let reviewPopUp = document.getElementById('review-popup');
-    reviewPopUp.style.visibility = "visible"
+    joinListPanel.style.right = "0px"
 }
+
 function seeList(element) {
     sessionStorage.listID = element.id;
     window.open("list_result.html", "_self");
@@ -180,7 +177,7 @@ function addDivs(my_lists) {
     if (my_lists.length >= 3) {
         for (x = 2; x < my_lists.length; x += 2) {
             html += `<div id="lists${i}" style="display: flex;"></div>`
-            i ++
+            i++
         }
     }
     document.getElementById('content2').innerHTML += html
