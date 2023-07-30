@@ -15,6 +15,8 @@ const tvGenresLink = "https://api.themoviedb.org/3/genre/tv/list?api_key=***REMO
 complete_link_movies = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_movie);
 complete_link_tv = (link + data['id'] + '-' + data['name'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(' ', '+') + api_key_tv)
 
+roles = [];
+
 function getImdbRatings(imdb_link, movie) {
     ratings = []
     try {
@@ -316,7 +318,6 @@ function divs(watchlist, favorite, role) {
     return html
 }
 
-
 function load(oscars) {
     reviews = (sessionStorage.reviews)
     if (reviews.length > 0) {
@@ -351,12 +352,16 @@ function load(oscars) {
         genres = movies_info[movie][3]
         movie_id = movies_info[movie][5]
         role = movies_info[movie][2]
+        if (!roles.includes(role)) {
+            roles.push(role);
+            console.log(roles)
+        }
         if ((parseInt(imdb_rating) > most_popular_popularity) && (movies_info[movie][7] != null) && !(genres.includes('Documentary')) && !(genres.includes('TV Show'))) {
             most_popular_popularity = imdb_rating;
             most_popular_backdrop = img2 + movies_info[movie][7]
         }
         movie_title = movies_info[movie][1];
-        titleToLook = movie_title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-")
+        titleToLook = movie_title.replace(" ", "-")
         release_date = movies_info[movie][0];
         tv_show = genres.includes("TV Show")
         movie_id = movie_id.toString()
@@ -378,7 +383,7 @@ function load(oscars) {
                             score += 1;
                         }
                     }
-                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
+                    html += `<tr id="${role}"><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
                     html += divs(watchlist_movies.includes(movie_id), favorites_movies.includes(movie_id), role)
                 } else { 
                     if (!(genres.includes('Documentary'))) {
@@ -386,7 +391,7 @@ function load(oscars) {
                             score += 2;
                         }
                     }
-                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
+                    html += `<tr id="${role}"><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
                     html += divs(watchlist_movies.includes(movie_id), favorites_movies.includes(movie_id), role)
                 }
             } else {
@@ -400,7 +405,7 @@ function load(oscars) {
                             score += 1;
                         }
                     }
-                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
+                    html += `<tr id="${role}"><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
                     html += divs(watchlist_tvshows.includes(movie_id), favorites_tvshows.includes(movie_id), role)
                 } else {
                     if (!(genres.includes('Documentary'))) {
@@ -409,7 +414,7 @@ function load(oscars) {
                         }
                     }
 
-                    html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
+                    html += `<tr id="${role}"><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
                     html += divs(watchlist_tvshows.includes(movie_id), favorites_tvshows.includes(movie_id), role)
                 }
             }
@@ -425,11 +430,11 @@ function load(oscars) {
             if ((movies_watched.includes(movie_id) && !tv_show) || (watched_tvshows.includes(movie_id) && tv_show)) {
                 for (review in reviews) {
                     if (reviews[review][0] == movie_id) {
-                        html += `<tr style="background-color: rgb(31, 32, 34)"><td>Review:</td><td colspan="4">${reviews[review][1]}</td><td>${reviews[review][2]}</td>`
+                        html += `<tr id="${role}" style="background-color: rgb(31, 32, 34)"><td>Review:</td><td colspan="4">${reviews[review][1]}</td><td>${reviews[review][2]}</td>`
                     }
                 }
                 if (!(reviews_id.includes(movie_id))) {
-                    html += `<tr style="background-color: rgb(31, 32, 34)"><td>Review:</td><td colspan="4"></td><td></td>`
+                    html += `<tr id="${role}" style="background-color: rgb(31, 32, 34)"><td>Review:</td><td colspan="4"></td><td></td>`
                 }
             }
         }
