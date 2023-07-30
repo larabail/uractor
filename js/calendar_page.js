@@ -292,7 +292,6 @@ function showNextMonth() {
 function submit() {
     id_of_review = sessionStorage.review_id
     const opinion = document.getElementById('Opinion');
-    const rating = document.getElementById('Rating');
     information = {}
 
     information[id_of_review] = { 'Opinion': opinion.value, 'Rating': rating_to_add.toString() }
