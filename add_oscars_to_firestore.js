@@ -51,6 +51,7 @@ const admin = require('firebase-admin');
 var serviceAccount = require("./privateKey.json");
 const MOVE_API_LINK = "https://api.themoviedb.org/3/movie/";
 const API_KEY_LINK = "?api_key=***REMOVED***"
+const PROVIDERS_LINK = "/watch/providers?api_key=***REMOVED***"
 
 var config = {
     apiKey: "***REMOVED***",
@@ -75,9 +76,10 @@ db.collection("Oscars").get().then(snapshot => {
                 for (oscar in doc.data().oscars[year][movie]) {
                     // console.log(doc.data().oscars[year][movie].movie)
                     movie_title = doc.data().oscars[year][movie].movie
-                    if (Object.keys(oscars).includes(movie_title)) {
+                    if (Object.keys(oscars).includes(movie_title) && !oscars[movie_title]["Oscars"].includes(doc.data().oscars[year][movie].oscar)) {
+                        // console.log(movie_title, oscars[movie_title]["Oscars"], doc.data().oscars[year][movie].oscar, oscars[movie_title]["Oscars"].includes(doc.data().oscars[year][movie].oscar))
                         oscars[movie_title]["Oscars"].push(doc.data().oscars[year][movie].oscar)
-                    } else {
+                    } else if (!Object.keys(oscars).includes(movie_title)){
                         oscars[movie_title] = { "Oscars": [doc.data().oscars[year][movie].oscar,] }
                     }
                 }
@@ -87,49 +89,85 @@ db.collection("Oscars").get().then(snapshot => {
     });
 });
 
-fs.readFile('./movie_ids_07_29_2023.json', 'utf8', (err, data) => {
-    console.log("Reading...")
-    if (err) {
-        console.error('An error occurred:', err);
-    } else {
-        data = data.split('\n')
-        var i = 137776;
-        var writeData = async function (i) {
-            if (i < data.length) {
-                if (data[i] != "") {
-                    var json = JSON.parse(data[i]);
-                    let title = json["original_title"]
-                    let id = json["id"]
-                    let docId = `${id}-${title.replaceAll(/[^a-zA-Z\d\s']/g, '').replaceAll("'", "").replaceAll(" ", "-")}`;
-                    // movieToAdd = { id: id, title: title }
-                    let response = await fetch(`${MOVE_API_LINK}${docId}${API_KEY_LINK}`);
-                    let data2 = await response.json();
-                    let imdb_id = data2["imdb_id"]
-                    if (Object.keys(oscars).includes(data2["title"])) {
-                        data2["oscars"] = oscars[data2["title"]]
-                    } else {
-                        data2["oscars"] = { "Oscars": null }
-                    }
-                    let imdbData = null;
-                    if (imdb_id != null) {
-                        let responseOmdb = await fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9')
-                        try {
-                            imdbData = await responseOmdb.json()
-                        } catch {
-                            imdbData = null
-                        }
-                    }
-                    data2["imdb_data"] = imdbData;
-                    await db.collection('AllMovies').doc(docId).set(data2).then(() => {
-                        writeData(i + 1);
-                        console.log(`${i}/${data.length} - ${docId}`)
-                    })
-                        .catch((error) => {
-                            console.error('Error writing document: ', error);
-                        });
-                }
+larasSeenMovies = []
+
+db.collection("uDRxTDUNpTNqb24m7wIZHix5u893").doc("Movies").get().then(async snapshot => {
+    larasSeenMovies = snapshot.data()["Seen"];
+    for (movie in larasSeenMovies) {
+        let id = larasSeenMovies[movie]
+        // movieToAdd = { id: id, title: title }
+        let response = await fetch(`${MOVE_API_LINK}${id}${API_KEY_LINK}`);
+        let data2 = await response.json();
+        let imdb_id = data2["imdb_id"]
+        if (Object.keys(oscars).includes(data2["title"])) {
+            data2["oscars"] = oscars[data2["title"]]
+        } else {
+            data2["oscars"] = { "Oscars": null }
+        }
+        let imdbData = null;
+        if (imdb_id != null) {
+            let responseOmdb = await fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9')
+            try {
+                imdbData = await responseOmdb.json()
+            } catch {
+                imdbData = null
             }
         }
-        writeData(i);
+        data2["imdb_data"] = imdbData;
+        console.log(`${movie}/${larasSeenMovies.length}`)
+        title = data2["title"]
+        watch = (MOVE_API_LINK + id + '-' + title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + PROVIDERS_LINK);
+        let watchProvidersResponse = await fetch(watch);
+        let providersData = await watchProvidersResponse.json();
+        data2["providers"] = providersData.results
+        docId = `${id}-${title.replaceAll(/[^a-zA-Z\d\s']/g, '').replaceAll("'", "").replaceAll(" ", "-")}`
+        await db.collection('ExploreMovies').doc(docId).set(data2)
     }
 });
+
+// fs.readFile('./movie_ids_07_29_2023.json', 'utf8', (err, data) => {
+//     console.log("Reading...")
+//     if (err) {
+//         console.error('An error occurred:', err);
+//     } else {
+//         data = data.split('\n')
+//         var i = 771589;
+//         var writeData = async function (i) {
+//             if (i > data.length / 2) {
+//                 if (data[i] != "") {
+//                     var json = JSON.parse(data[i]);
+//                     let title = json["original_title"]
+                    // let id = json["id"]
+                    // let docId = `${id}-${title.replaceAll(/[^a-zA-Z\d\s']/g, '').replaceAll("'", "").replaceAll(" ", "-")}`;
+                    // // movieToAdd = { id: id, title: title }
+                    // let response = await fetch(`${MOVE_API_LINK}${docId}${API_KEY_LINK}`);
+                    // let data2 = await response.json();
+                    // let imdb_id = data2["imdb_id"]
+                    // if (Object.keys(oscars).includes(data2["title"])) {
+                    //     data2["oscars"] = oscars[data2["title"]]
+                    // } else {
+                    //     data2["oscars"] = { "Oscars": null }
+                    // }
+                    // let imdbData = null;
+                    // if (imdb_id != null) {
+                    //     let responseOmdb = await fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9')
+                    //     try {
+                    //         imdbData = await responseOmdb.json()
+                    //     } catch {
+                    //         imdbData = null
+                    //     }
+                    // }
+                    // data2["imdb_data"] = imdbData;
+                    // await db.collection('AllMovies').doc(docId).set(data2).then(() => {
+                    //     writeData(i - 1);
+                    //     console.log(`${i}/${data.length} - ${docId}`)
+                    // })
+                    //     .catch((error) => {
+                    //         console.error('Error writing document: ', error);
+                    //     });
+//                 }
+//             }
+//         }
+//         writeData(i);
+//     }
+// });
