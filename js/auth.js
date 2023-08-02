@@ -75,6 +75,8 @@ signupForm.addEventListener('submit', (e) => {
                 }
                 let Rewatched = {
                 }
+                let Settings = {
+                }
                 db.collection(cred['user']['uid']).doc("Movies").set(data)
                 db.collection(cred['user']['uid']).doc("TVShows").set(tvshows)
                 db.collection(cred['user']['uid']).doc("Reviews").set(Review);
@@ -85,6 +87,7 @@ signupForm.addEventListener('submit', (e) => {
                 db.collection(cred['user']['uid']).doc("FavDirectors").set(FavDirectors);
                 db.collection(cred['user']['uid']).doc("FavActors").set(FavActors);
                 db.collection(cred['user']['uid']).doc("Rewatched").set(Rewatched);
+                db.collection(cred['user']['uid']).doc("Settings").set(Settings);
                 alert("Registered! Please log in now.");
                 loginform.focus()
             });

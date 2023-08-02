@@ -76,11 +76,11 @@ db.collection("Oscars").get().then(snapshot => {
                 for (oscar in doc.data().oscars[year][movie]) {
                     // console.log(doc.data().oscars[year][movie].movie)
                     movie_title = doc.data().oscars[year][movie].movie
-                    if (Object.keys(oscars).includes(movie_title) && !oscars[movie_title]["Oscars"].includes(doc.data().oscars[year][movie].oscar)) {
+                    if (Object.keys(oscars).includes(movie_title) && !oscars[movie_title].includes(doc.data().oscars[year][movie].oscar)) {
                         // console.log(movie_title, oscars[movie_title]["Oscars"], doc.data().oscars[year][movie].oscar, oscars[movie_title]["Oscars"].includes(doc.data().oscars[year][movie].oscar))
-                        oscars[movie_title]["Oscars"].push(doc.data().oscars[year][movie].oscar)
+                        oscars[movie_title].push(doc.data().oscars[year][movie].oscar)
                     } else if (!Object.keys(oscars).includes(movie_title)){
-                        oscars[movie_title] = { "Oscars": [doc.data().oscars[year][movie].oscar,] }
+                        oscars[movie_title] = [doc.data().oscars[year][movie].oscar,]
                     }
                 }
             }
@@ -93,35 +93,40 @@ larasSeenMovies = []
 
 db.collection("uDRxTDUNpTNqb24m7wIZHix5u893").doc("Movies").get().then(async snapshot => {
     larasSeenMovies = snapshot.data()["Seen"];
+    doc = db.collection('ExploreMovies').doc("MoviesExplore").set({"Ids": []})
+    moviestoAdd = [];
     for (movie in larasSeenMovies) {
         let id = larasSeenMovies[movie]
         // movieToAdd = { id: id, title: title }
         let response = await fetch(`${MOVE_API_LINK}${id}${API_KEY_LINK}`);
         let data2 = await response.json();
-        let imdb_id = data2["imdb_id"]
-        if (Object.keys(oscars).includes(data2["title"])) {
-            data2["oscars"] = oscars[data2["title"]]
-        } else {
-            data2["oscars"] = { "Oscars": null }
-        }
-        let imdbData = null;
-        if (imdb_id != null) {
-            let responseOmdb = await fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9')
-            try {
-                imdbData = await responseOmdb.json()
-            } catch {
-                imdbData = null
-            }
-        }
-        data2["imdb_data"] = imdbData;
-        console.log(`${movie}/${larasSeenMovies.length}`)
+        // let imdb_id = data2["imdb_id"]
+        // if (Object.keys(oscars).includes(data2["title"])) {
+        //     data2["oscars"] = oscars[data2["title"]]
+        // } else {
+        //     data2["oscars"] = { "Oscars": null }
+        // }
+        // let imdbData = null;
+        // if (imdb_id != null) {
+        //     let responseOmdb = await fetch('https://www.omdbapi.com/?i=' + imdb_id + '&apikey=768d2cf9')
+        //     try {
+        //         imdbData = await responseOmdb.json()
+        //     } catch {
+        //         imdbData = null
+        //     }
+        // }
+        // data2["imdb_data"] = imdbData;
+        // console.log(`${movie}/${larasSeenMovies.length}`)
         title = data2["title"]
-        watch = (MOVE_API_LINK + id + '-' + title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + PROVIDERS_LINK);
-        let watchProvidersResponse = await fetch(watch);
-        let providersData = await watchProvidersResponse.json();
-        data2["providers"] = providersData.results
-        docId = `${id}-${title.replaceAll(/[^a-zA-Z\d\s']/g, '').replaceAll("'", "").replaceAll(" ", "-")}`
-        await db.collection('ExploreMovies').doc(docId).set(data2)
+        title = title.replaceAll(/[^a-zA-Z\d\s']/g, '').replaceAll("'", "").replaceAll(" ", "-")
+        // watch = (MOVE_API_LINK + id + '-' + title.replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "-") + PROVIDERS_LINK);
+        // let watchProvidersResponse = await fetch(watch);
+        // let providersData = await watchProvidersResponse.json();
+        // data2["providers"] = providersData.results
+        // docId = `${id}-${title.replaceAll(/[^a-zA-Z\d\s']/g, '').replaceAll("'", "").replaceAll(" ", "-")}`
+        moviestoAdd.push(`${id}-${title}`);
+        doc = db.collection('ExploreMovies').doc("MoviesExplore")
+        doc.update({"Ids": moviestoAdd})
     }
 });
 
