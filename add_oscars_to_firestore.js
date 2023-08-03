@@ -247,9 +247,9 @@ fs.readFile('./movie_ids_07_29_2023.json', 'utf8', (err, data) => {
     } else {
         data = data.split('\n')
         // var i = 771589;
-        var i = 607;
-        var writeData = async function (i) {
-            if (i < data.length / 2) {
+        var i = 33684;
+        var writeData = async function () {
+            for (i; i < data.length / 2; i++) {
                 if (data[i] != "") {
                     var json = JSON.parse(data[i]);
                     let title = json["original_title"]
@@ -280,7 +280,7 @@ fs.readFile('./movie_ids_07_29_2023.json', 'utf8', (err, data) => {
                         .then(() => {
                             console.log('Data successfully written to the database.');
                             console.log(`${i}/${data.length} - ${docId}`)
-                            writeData(i + 1);
+                            // writeData(i + 1);
                         })
                         .catch((error) => {
                             console.error('Error writing data:', error);
@@ -295,6 +295,6 @@ fs.readFile('./movie_ids_07_29_2023.json', 'utf8', (err, data) => {
                 }
             }
         }
-        writeData(i);
+        writeData();
     }
 });
