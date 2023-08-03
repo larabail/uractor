@@ -447,7 +447,6 @@ function load(oscars) {
     document.getElementById('actor_photo').src = profile_photo;
     document.getElementById('actor_name').innerHTML = data['name']
 
-    const oscar_div = document.getElementById('oscars').innerHTML = oscars
     seenNumber = stats
     stats /= totalMovies;
     stats *= 100;
