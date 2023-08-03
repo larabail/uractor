@@ -28,10 +28,11 @@ db.collection("Oscars").get().then(snapshot => {
                 for (oscar in doc.data().oscars[year][movie]) {
                     // console.log(doc.data().oscars[year][movie].movie)
                     movie_title = doc.data().oscars[year][movie].movie
-                    if (Object.keys(oscars).includes(movie_title)) {
-                        oscars[movie_title]["Oscars"].push(doc.data().oscars[year][movie].oscar)
-                    } else {
-                        oscars[movie_title] = { "Oscars": [doc.data().oscars[year][movie].oscar,] }
+                    if (Object.keys(oscars).includes(movie_title) && !oscars[movie_title].includes(doc.data().oscars[year][movie].oscar)) {
+                        // console.log(movie_title, oscars[movie_title]["Oscars"], doc.data().oscars[year][movie].oscar, oscars[movie_title]["Oscars"].includes(doc.data().oscars[year][movie].oscar))
+                        oscars[movie_title].push(doc.data().oscars[year][movie].oscar)
+                    } else if (!Object.keys(oscars).includes(movie_title)) {
+                        oscars[movie_title] = [doc.data().oscars[year][movie].oscar,]
                     }
                 }
             }
