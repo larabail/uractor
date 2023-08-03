@@ -76,6 +76,7 @@ signupForm.addEventListener('submit', (e) => {
                 let Rewatched = {
                 }
                 let Settings = {
+                    "darkMode": true, "dontAskCalendar": false
                 }
                 db.collection(cred['user']['uid']).doc("Movies").set(data)
                 db.collection(cred['user']['uid']).doc("TVShows").set(tvshows)
