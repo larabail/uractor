@@ -166,6 +166,39 @@ function loadMain() {
 function openWindow(name) {
     window.open(name, '_self')
 }
+
+function deleteAccount() {
+    // HTTP endpoint to delete a user account
+    const auth = firebase.auth();
+    const user = auth.currentUser;
+
+    // Check if a user is signed in
+    if (user) {
+        // Prompt the user to confirm the account deletion
+        const confirmation = confirm('Are you sure you want to delete your account? This action cannot be undone.');
+
+        if (confirmation) {
+            // Call the Firebase Auth delete method to delete the user account
+            user.delete()
+                .then(() => {
+                    // Account deleted successfully
+                    alert('Your account has been deleted.');
+                    // Redirect the user to the sign-in page or perform any other actions as needed.
+                })
+                .catch((error) => {
+                    // An error occurred during account deletion
+                    console.error('Error deleting user:', error);
+                    alert('An error occurred while deleting your account. Please try again.');
+                });
+        }
+    } else {
+        // User is not signed in
+        alert('You are not signed in. Please sign in first.');
+    }
+
+}
+
+
 function logout() {
     firebase.auth().signOut().then(function () {
         console.log("logged out")

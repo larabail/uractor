@@ -247,9 +247,9 @@ fs.readFile('./movie_ids_07_29_2023.json', 'utf8', (err, data) => {
     } else {
         data = data.split('\n')
         // var i = 771589;
-        var i = 33684;
+        var i = data.length - 2;
         var writeData = async function () {
-            for (i; i < data.length / 2; i++) {
+            for (i; i > data.length / 2; i--) {
                 if (data[i] != "") {
                     var json = JSON.parse(data[i]);
                     let title = json["original_title"]
