@@ -498,6 +498,7 @@ function editReview(id) {
 }
 
 function writeReview(id) {
+    sessionStorage.review_id = id;
     const panel = document.getElementById("slideInPanel");
     panel.style.right = "0px";
 }
