@@ -32,17 +32,17 @@ function getImdbRatings(imdb_link, movie) {
         r = fetch(imdb_link).then((r) => r.json())
             .then((d) => {
                 imdb_rating = d['imdbRating'];
-                if (Object.keys(movies[movie]).includes('original_name')) {
+                if (Object.keys(movies[movie]).includes('name')) {
                     movies[movie]["genres"].push("TV Show")
                     already = false
-                    to_add = [movies[movie]['first_air_date'], movies[movie]['original_name'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]
+                    to_add = [movies[movie]['first_air_date'], movies[movie]['name'], movies[movie]['character'], movies[movie]['genres'], imdb_rating, movies[movie]['id'], movies[movie]['popularity'], movies[movie]['backdrop_path']]
                     for (item in movies_info) {
-                        if (movies_info[item][1] == item_to_add[1] && movies_info[item][4] == item_to_add[4]) {
+                        if (movies_info[item][1] == to_add[1] && movies_info[item][4] == to_add[4]) {
                             already = true
                             break;
                         }
                     }
-                    if (!already && movies[movie]['original_name'] != null) {
+                    if (!already && movies[movie]['name'] != null) {
                         movies_info.push(to_add)
                     }
                 } else {
@@ -54,7 +54,7 @@ function getImdbRatings(imdb_link, movie) {
                             break;
                         }
                     }
-                    if (!already  && movies[movie]['original_title'] != null) {
+                    if (!already && movies[movie]['original_title'] != null) {
                         movies_info.push(item_to_add)
                     }
                 }
@@ -102,7 +102,6 @@ async function getGenres() {
         movies[movie]["genres"] = my_genres
     }
     await getImdbIds()
-    console.log(movies)
 }
 
 function handleChange(element, tvShow) {
@@ -323,7 +322,7 @@ function rating_star_function(rating) {
     }
 }
 
-function divs(watchlist, favorite, role) {
+function divs(watchlist, favorite, role, tv_show) {
     html = ``
     if (!favorite) {
         html += `<td><input style="display: none;" onchange='fav(this, ${tv_show});' type="checkbox" id="favlable_${movie_id}" />
@@ -371,7 +370,7 @@ function load(oscars) {
     html = ``
     html += `<div id="movies" style="margin-top: 50px"><table id="movies_table"><tr><th>Watched</th><th>Favorites</th><th>Watchlist</th>
                     <th>Title</th><th>Role</th><th>Genre</th><th>Rating</th></tr>`;
-                    movies_info.sort()
+    movies_info.sort()
     stats = 0;
     score = 0;
     totalMovies = 0;
@@ -394,59 +393,49 @@ function load(oscars) {
 
         tv_show = genres.includes("TV Show")
 
-
         movie_id = movie_id.toString()
 
-        if ((imdb_rating != null) && role != null && role != "") {
-            if (!(genres.includes('Documentary'))) {
-                totalMovies += 1;
-            }
+        if ((imdb_rating != null) && role != null && role != "" && !role.toLowerCase().includes("self") && !role.toLowerCase().includes("uncredited") && !role.toLowerCase().includes("archived")) {
             if (!tv_show) {
                 if (movies_watched.includes(movie_id)) {
                     stats += 1
-                    if (!(genres.includes('Documentary'))) {
-                        if (fav_movies.includes(movie_id)) {
-                            score += 3
-                        }
-                        if (Object.keys(rewatched_counter).includes(movie_id.toString())) {
-                            score += rewatched_counter[movie_id]
-                        }
-                        else {
-                            score += 1;
-                        }
+                    if (fav_movies.includes(movie_id)) {
+                        score += 3
                     }
+                    if (Object.keys(rewatched_counter).includes(movie_id.toString())) {
+                        score += rewatched_counter[movie_id]
+                    }
+                    else {
+                        score += 2;
+                    }
+
                     html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
-                    html += divs(watchl_movies.includes(movie_id), fav_movies.includes(movie_id), role)
+                    html += divs(watchl_movies.includes(movie_id), fav_movies.includes(movie_id), role, tv_show)
                 } else {
-                    if (!(genres.includes('Documentary'))) {
-                        if (watchl_movies.includes(movie_id)) {
-                            score += 2;
-                        }
+                    if (watchl_movies.includes(movie_id)) {
+                        score += 1;
                     }
                     html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
-                    html += divs(watchl_movies.includes(movie_id), fav_movies.includes(movie_id), role)
+                    html += divs(watchl_movies.includes(movie_id), fav_movies.includes(movie_id), role, tv_show)
                 }
             } else {
                 if (watched_tvshows.includes(movie_id)) {
                     stats += 1;
-                    if (!(genres.includes('Documentary'))) {
-                        if (fav_tvshows.includes(movie_id)) {
-                            score += 3
-                        }
-                        else {
-                            score += 1;
-                        }
+                    if (fav_tvshows.includes(movie_id)) {
+                        score += 3
+                    }
+                    else {
+                        score += 2;
                     }
                     html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}" checked></td>`
-                    html += divs(watchl_tvshows.includes(movie_id), fav_tvshows.includes(movie_id), role)
+                    html += divs(watchl_tvshows.includes(movie_id), fav_tvshows.includes(movie_id), role, tv_show)
                 } else {
-                    if (!(genres.includes('Documentary'))) {
-                        if (watchl_tvshows.includes(movie_id)) {
-                            score += 2;
-                        }
+                    if (watchl_tvshows.includes(movie_id)) {
+                        score += 1;
                     }
+
                     html += `<tr><td><input class="watched" type="checkbox" onchange='handleChange(this, ${tv_show});' id="${movie_id}"></td>`
-                    html += divs(watchl_tvshows.includes(movie_id), fav_tvshows.includes(movie_id), role)
+                    html += divs(watchl_tvshows.includes(movie_id), fav_tvshows.includes(movie_id), role, tv_show)
                 }
             }
             html += `<td>`;
@@ -654,7 +643,6 @@ response3 = fetch(tvGenresLink).then((response3) => response3.json()).then((genr
 
 
 const myFunction = async () => {
-    console.log("GETTING FROM FIREBASE...")
     await getFromFirebase()
     setTimeout(function () {
         getGenres()
