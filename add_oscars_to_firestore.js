@@ -247,7 +247,7 @@ fs.readFile('./movie_ids_07_29_2023.json', 'utf8', (err, data) => {
     } else {
         data = data.split('\n')
         // var i = 771589;
-        var i = data.length - 2;
+        var i = 751468;
         var writeData = async function () {
             for (i; i > data.length / 2; i--) {
                 if (data[i] != "") {

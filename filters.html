@@ -158,7 +158,7 @@
                     myBar.style.width = (i / total * 100).toString() + '%';
                     var movies = JSON.parse(text[movie]);
                     movie_id = movies['id']
-                    movie_title = movies['original_title'].replace(/[^a-zA-Z\d\s']/g, '').replace(" ", "-")
+                    movie_title = movies['original_title'].replace(/[^a-zA-Z\d\s']/g, '').replace("'", "").replace(" ", "+")
                     try {
                         response = await fetch(link + movie_id + '-' + movie_title + api_key_actor).then((response) => response.json())
                             .then((data) => {
