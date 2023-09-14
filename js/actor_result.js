@@ -396,6 +396,7 @@ function load(oscars) {
         movie_id = movie_id.toString()
 
         if ((imdb_rating != null) && role != null && role != "" && !role.toLowerCase().includes("self") && !role.toLowerCase().includes("uncredited") && !role.toLowerCase().includes("archived")) {
+            totalMovies += 1;
             if (!tv_show) {
                 if (movies_watched.includes(movie_id)) {
                     stats += 1
@@ -469,8 +470,10 @@ function load(oscars) {
     document.getElementById('actor_name').innerHTML = data['name']
 
     document.getElementById('oscars').innerHTML = oscars
-    seenNumber = stats
+    // seenNumber = stats
+    console.log(stats)
     stats /= totalMovies;
+    console.log(stats)
     stats *= 100;
     stats = Math.round(stats)
     var userDoc = db.collection(uid).doc("FavActors");
