@@ -43,55 +43,66 @@ signupForm.addEventListener('submit', (e) => {
     const password = signupForm['pass'].value;
     const rpassword = signupForm['rpass'].value;
 
-    if (password == rpassword) {
-        confirmation = confirm("Are you a new user? (If you're not, this will delete all your current data) Do you wish to proceed?")
-        if (confirmation) {
-            auth.createUserWithEmailAndPassword(email, password).then(cred => {
-                let data = {
-                    Seen: []
-                }
-                let tvshows = {
-                    Seen: []
-                }
-                let Review = {
-                    Seen: []
-                }
-                let Favorites = {
-                    Movies: [],
-                    TVShows: []
-                }
-                let Watchlist = {
-                    Movies: [],
-                    TVShows: []
-                }
-                let Country = {
-                    Country: "US"
-                }
-                let FavDirectors = {
-                }
-                let FavActors = {
-                }
-                let Calendar = {
-                }
-                let Rewatched = {
-                }
-                let Settings = {
-                    "darkMode": true, "dontAskCalendar": false
-                }
-                db.collection(cred['user']['uid']).doc("Movies").set(data)
-                db.collection(cred['user']['uid']).doc("TVShows").set(tvshows)
-                db.collection(cred['user']['uid']).doc("Reviews").set(Review);
-                db.collection(cred['user']['uid']).doc("Favorites").set(Favorites);
-                db.collection(cred['user']['uid']).doc("Watchlist").set(Watchlist);
-                db.collection(cred['user']['uid']).doc("Country").set(Country);
-                db.collection(cred['user']['uid']).doc("Calendar").set(Calendar);
-                db.collection(cred['user']['uid']).doc("FavDirectors").set(FavDirectors);
-                db.collection(cred['user']['uid']).doc("FavActors").set(FavActors);
-                db.collection(cred['user']['uid']).doc("Rewatched").set(Rewatched);
-                db.collection(cred['user']['uid']).doc("Settings").set(Settings);
-                alert("Registered! Please log in now.");
-                loginform.focus()
-            });
-        }
+    if (password === rpassword) {
+        // Attempt to sign in to determine if the user already exists
+        auth.signInWithEmailAndPassword(email, password).then(cred => {
+            // If sign in is successful, it means the email is already in use with the same password
+            alert("Email is already registered. Please log in.");
+        }).catch(error => {
+            if (error.code === 'auth/user-not-found') {
+                auth.createUserWithEmailAndPassword(email, password).then(cred => {
+                    let data = {
+                        Seen: []
+                    }
+                    let tvshows = {
+                        Seen: []
+                    }
+                    let Review = {
+                        Seen: []
+                    }
+                    let Favorites = {
+                        Movies: [],
+                        TVShows: []
+                    }
+                    let Watchlist = {
+                        Movies: [],
+                        TVShows: []
+                    }
+                    let Country = {
+                        Country: "US"
+                    }
+                    let FavDirectors = {
+                    }
+                    let FavActors = {
+                    }
+                    let Calendar = {
+                    }
+                    let Rewatched = {
+                    }
+                    let Settings = {
+                        "darkMode": true, "dontAskCalendar": false
+                    }
+                    db.collection(cred['user']['uid']).doc("Movies").set(data)
+                    db.collection(cred['user']['uid']).doc("TVShows").set(tvshows)
+                    db.collection(cred['user']['uid']).doc("Reviews").set(Review);
+                    db.collection(cred['user']['uid']).doc("Favorites").set(Favorites);
+                    db.collection(cred['user']['uid']).doc("Watchlist").set(Watchlist);
+                    db.collection(cred['user']['uid']).doc("Country").set(Country);
+                    db.collection(cred['user']['uid']).doc("Calendar").set(Calendar);
+                    db.collection(cred['user']['uid']).doc("FavDirectors").set(FavDirectors);
+                    db.collection(cred['user']['uid']).doc("FavActors").set(FavActors);
+                    db.collection(cred['user']['uid']).doc("Rewatched").set(Rewatched);
+                    db.collection(cred['user']['uid']).doc("Settings").set(Settings);
+                    alert("Registered! Please log in now.");
+                    loginform.focus()
+                });
+            } else if (error.code === 'auth/wrong-password') {
+                // The email is in use with a different password
+                alert("This email is already registered. If you have forgotten your password, please reset it.");
+            } else {
+                // Handle other types of errors
+                alert("Error: " + error.message);
+            }
+        });
     }
 });
