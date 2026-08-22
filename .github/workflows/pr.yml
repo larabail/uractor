@@ -34,7 +34,7 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
       # Unlike the live deploy, a missing credential here is not a reason to
       # fail. Nothing is being published, the validation above already ran,
