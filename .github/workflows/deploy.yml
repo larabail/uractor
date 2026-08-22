@@ -1,0 +1,102 @@
+# Publishes uractor.com on every merge to master.
+#
+# The site has no build, so a deploy is a file copy — which makes the risk
+# here not "will it compile" but "will it go to the right place". This
+# project owns three Hosting sites in one Firebase project:
+#
+#   default            uractor.com               this repo
+#   uractor-downloads  downloads.uractor.com     larabail/UrActorAPP
+#   uractordeveloper   api.uractor.com           larabail/academy_awards_api
+#
+# firebase.json here names no site, so it targets the project's default,
+# which is the one uractor.com resolves to. The smoke test at the end exists
+# because that is an implicit relationship: if the default site is ever
+# repointed, a deploy would keep succeeding while the domain stopped serving
+# this content, and nothing else would notice.
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  # Deploying the current master by hand, without an empty commit, when a
+  # previous run failed for a reason that has since been fixed elsewhere.
+  workflow_dispatch:
+
+# Never let two deploys race. A queued run should wait rather than be
+# cancelled, so the newest commit is always the one that ends up live.
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  deploy:
+    name: Deploy to uractor.com
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: production
+      url: https://uractor.com
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Failing rather than skipping. A silent skip here leaves the domain
+      # serving the previous revision while the commit that was supposed to
+      # change it is reported green, which is the worst of both outcomes.
+      - name: Require credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT:-}" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT is not set on this repository." >&2
+            echo "" >&2
+            echo "Create a service account on project actordb-cf981 with the" >&2
+            echo "Firebase Hosting Admin role, and store its JSON key as that" >&2
+            echo "repository secret. The same secret name is already used by" >&2
+            echo "larabail/UrActorAPP, but secrets do not cross repositories." >&2
+            exit 1
+          fi
+
+      - name: Deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: actordb-cf981
+          channelId: live
+
+      # Proves the deploy reached the domain rather than only the API. Hosting
+      # propagation is quick but not instant, so this retries before giving
+      # up, and looks for a string the page cannot render without.
+      - name: Smoke test uractor.com
+        run: |
+          set -euo pipefail
+
+          for attempt in 1 2 3 4 5 6; do
+            body="$(curl -fsSL --max-time 20 https://uractor.com/ || true)"
+
+            if printf '%s' "$body" | grep -q 'id="shotlist"' \
+               && printf '%s' "$body" | grep -q 'application/ld+json'; then
+              echo "uractor.com is serving this revision."
+              exit 0
+            fi
+
+            echo "Attempt $attempt: not serving the expected markup yet."
+            sleep 10
+          done
+
+          echo "" >&2
+          echo "uractor.com did not serve the expected markup after the deploy" >&2
+          echo "reported success. Check that the default Hosting site of" >&2
+          echo "actordb-cf981 is still the one uractor.com points at, and that" >&2
+          echo "no other repository has deployed over it." >&2
+          exit 1

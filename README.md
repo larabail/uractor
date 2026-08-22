@@ -65,6 +65,13 @@ public/
   robots.txt
   sitemap.xml
   assets/         the app mark at web sizes
+tool/
+  check_site.py       the pull request gate
+  test_check_site.py  proves the gate fails when it should
+.github/workflows/
+  checks.yml      shared validation
+  pr.yml          checks + preview channel
+  deploy.yml      checks + live deploy + smoke test
 firebase.json     hosting config
 .firebaserc       Firebase project (actordb-cf981)
 ```
@@ -99,6 +106,97 @@ One trap worth knowing: the `UrActor` wordmark in the masthead is a single flex
 item (`.mark .name`) on purpose. Split `Ur` and `Actor` into two children and
 the flex container's `gap` opens a space in the middle of the name.
 
+## Continuous integration
+
+Two workflows, sharing one reusable set of checks so that master runs exactly
+what the pull request ran.
+
+| Workflow | Trigger | Does |
+| --- | --- | --- |
+| `checks.yml` | called by the other two | Validates the site and runs the checker's own tests |
+| `pr.yml` | every pull request | Checks, then publishes a 7-day Firebase **preview channel** and comments the URL |
+| `deploy.yml` | push to `master`, or manual | Checks, deploys to **live**, then smoke-tests `uractor.com` |
+
+### What "it builds" means here
+
+There is no build step, so that question has no answer. What can still go
+wrong is a page that deploys perfectly and is broken anyway, so
+`tool/check_site.py` asserts the things that would otherwise reach the
+domain unnoticed:
+
+- markup is balanced, `<html lang>` is set, there is exactly one `<h1>` and no
+  heading level is skipped
+- every `<img>` has `alt`
+- **no executable `<script>`** — the zero-JavaScript rule, enforced rather than
+  merely intended. `application/ld+json` is allowed because it runs nothing
+- the JSON-LD parses and is still a `SoftwareApplication`
+- required metadata is present, the canonical URL is right, and the 404 is
+  `noindex`
+- every root-relative `href`/`src`, and the absolute `og:image`, resolves to a
+  real file in `public/`
+- every in-page `#anchor` has a matching `id`
+- the stylesheet's braces balance and every `var(--token)` is defined
+- `firebase.json` still points at `public/` and `.firebaserc` at `actordb-cf981`
+- **nothing that looks like a credential** has been committed — private key
+  blocks, service account JSON, `AIza…`, `sk-…`, `ghp_…`, `AKIA…`
+
+It depends on nothing outside the Python standard library. There is no
+install step to fail, no lockfile to drift, and no dependency that can
+quietly change what a green build means.
+
+`tool/test_check_site.py` breaks the site nineteen different ways and asserts
+each one is caught, because a gate that only ever passes is indistinguishable
+from no gate. Run both locally:
+
+```bash
+python3 tool/check_site.py
+python3 tool/test_check_site.py
+```
+
+### Deliberately not checked
+
+**External links.** `downloads.uractor.com` is not deployed yet, so an
+external link check would fail every build for a reason no pull request
+introduced. The internal ones are checked strictly; the external ones are
+three URLs a human can spot.
+
+### The secret CI needs
+
+Both workflows read `FIREBASE_SERVICE_ACCOUNT` — the JSON key of a service
+account on `actordb-cf981` holding the **Firebase Hosting Admin** role.
+
+`larabail/UrActorAPP` already uses a secret of the same name, but secrets do
+not cross repositories, so this one needs its own copy under
+**Settings → Secrets and variables → Actions**.
+
+The two workflows treat a missing secret differently, on purpose. The pull
+request preview prints a notice and carries on, because nothing was being
+published and a fork's pull request legitimately cannot read secrets. The
+deploy fails loudly, because a silent skip would report a commit green while
+the domain kept serving the previous revision.
+
+If you would rather not keep a downloadable key at all — reasonable, given
+what this repository's history contained — the alternative is Workload
+Identity Federation with `google-github-actions/auth`, which issues a
+short-lived token per run and needs no stored secret. It costs a one-time
+setup in Google Cloud.
+
+### Which Hosting site this deploys to
+
+One Firebase project serves all three sites:
+
+| Site | Domain | Deployed from |
+| --- | --- | --- |
+| default | `uractor.com` | this repo |
+| `uractor-downloads` | `downloads.uractor.com` | `larabail/UrActorAPP` |
+| `uractordeveloper` | `api.uractor.com` | `larabail/academy_awards_api` |
+
+`firebase.json` here names no `site`, so it targets the project's default —
+which is the one `uractor.com` resolves to. That relationship is implicit,
+which is exactly why `deploy.yml` ends by fetching `https://uractor.com/` and
+asserting this revision's markup came back. Without it, repointing the default
+site would leave deploys passing while the domain served something else.
+
 ## Previewing
 
 Anything that serves a directory will do, since there is nothing to compile:
@@ -115,12 +213,15 @@ firebase emulators:start --only hosting
 
 ## Deploying
 
+Merging to `master` deploys. To publish the current `master` by hand — after
+fixing something outside the repo, say — run the **Deploy** workflow from the
+Actions tab.
+
+The manual escape hatch, if CI is unavailable:
+
 ```bash
 firebase deploy --only hosting
 ```
-
-Deploys are manual and go to the default Hosting site of `actordb-cf981`,
-which `uractor.com` points at.
 
 ## Attribution
 
