@@ -84,6 +84,15 @@ invisible here and only surfaces weeks later as a blocked release:
 - an unambiguous statement that deletion cannot be undone
 - the page is not `noindex`, is listed in `sitemap.xml`, and is linked from the
   homepage's end credits
+- **`cleanUrls` is off in `firebase.json`**
+
+That last one is the least obvious and cost a preview deploy to find. Hosting
+implements `cleanUrls` by 301-ing every `.html` URL to its extensionless form,
+so with it on, `https://uractor.com/profile.html` answered `301 → /profile`.
+The content was reachable and the declared URL still did not answer, which is
+the same class of problem as the 404 that started this. The site links to no
+extensionless path, so nothing was lost by turning it off, and `deploy.yml`
+now checks the status code without following redirects.
 
 What the page claims about the app comes from the app's own
 `lib/popups/settings_pop_up.dart` and nowhere else. If that flow changes, this
@@ -111,7 +120,7 @@ tool/
 AGENTS.md         the working agreement
 LICENSE           source-available, not open source
 SECURITY.md       how to report, and what the history contained
-firebase.json     hosting config
+firebase.json     hosting config (cleanUrls off — see above)
 .firebaserc       Firebase project (actordb-cf981)
 ```
 
@@ -194,7 +203,8 @@ domain unnoticed:
 - **every `target="_blank"` carries `rel="noopener"` and announces itself** —
   see below
 - the stylesheet's braces balance and every `var(--token)` is defined
-- `firebase.json` still points at `public/` and `.firebaserc` at `actordb-cf981`
+- `firebase.json` still points at `public/`, still has `cleanUrls` off, and
+  `.firebaserc` still names `actordb-cf981`
 - **nothing that looks like a credential** has been committed — private key
   blocks, service account JSON, `AIza…`, `sk-…`, `ghp_…`, `AKIA…`
 
@@ -202,7 +212,7 @@ It depends on nothing outside the Python standard library. There is no
 install step to fail, no lockfile to drift, and no dependency that can
 quietly change what a green build means.
 
-`tool/test_check_site.py` breaks the site thirty-three different ways and
+`tool/test_check_site.py` breaks the site thirty-four different ways and
 asserts each one is caught, because a gate that only ever passes is
 indistinguishable from no gate. Run both locally:
 

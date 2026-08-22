@@ -264,6 +264,11 @@ CASES: list[tuple[str, object, str]] = [
                        "https://uractor.com/gone.html"),
         "does not exist in public/",
     ),
+    (
+        "clean URLs being turned back on is caught",
+        lambda r: edit(r, "firebase.json", '"cleanUrls": false', '"cleanUrls": true'),
+        "301s /profile.html",
+    ),
 ]
 
 
