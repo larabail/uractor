@@ -38,7 +38,7 @@ metaphor is decoration over markup that reads correctly with CSS disabled.
 
 ### Colour and contrast
 
-Palette descends from `api.uractor.com` so the three UrActor sites read as one
+Palette descends from `developer.uractor.com` so the UrActor sites read as one
 family. Every text colour clears WCAG AA against `--black`:
 
 | Token | Ratio | Used for |
@@ -86,7 +86,12 @@ firebase.json     hosting config
 | --- | --- | --- |
 | `uractor.com` | This page | This repo |
 | `downloads.uractor.com` | App releases for every platform | The [app repo's](https://github.com/larabail/UrActorAPP) release workflow |
-| `api.uractor.com` | Academy Award API and key management | `larabail/academy_awards_api` |
+| `developer.uractor.com` | Academy Award API documentation and key management | `larabail/academy_awards_api` |
+| `api.uractor.com` | The API endpoint itself — JSON only, no pages | `larabail/academy_awards_api` |
+
+`api.uractor.com` used to serve the developer portal as well. It no longer
+does: it answers with JSON and points at `developer.uractor.com`. Link humans
+at the latter.
 
 ## Branding
 
@@ -145,6 +150,8 @@ domain unnoticed:
 - every root-relative `href`/`src`, and the absolute `og:image`, resolves to a
   real file in `public/`
 - every in-page `#anchor` has a matching `id`
+- **every `target="_blank"` carries `rel="noopener"` and announces itself** —
+  see below
 - the stylesheet's braces balance and every `var(--token)` is defined
 - `firebase.json` still points at `public/` and `.firebaserc` at `actordb-cf981`
 - **nothing that looks like a credential** has been committed — private key
@@ -162,6 +169,28 @@ from no gate. Run both locally:
 python3 tool/check_site.py
 python3 tool/test_check_site.py
 ```
+
+### Links that open a new tab
+
+The two destinations people leave for — `downloads.uractor.com` and
+`developer.uractor.com` — open in a new tab, so the page they were reading
+survives the trip. Every such link must carry both halves of the convention,
+and `check_site.py` fails the build without them:
+
+```html
+<a href="https://downloads.uractor.com" target="_blank" rel="noopener">
+  Download →<span class="vh"> (opens in a new tab)</span>
+</a>
+```
+
+`rel="noopener"` is the security half: without it the opened page receives a
+`window.opener` handle and can navigate this tab elsewhere. The `.vh` span is
+the accessibility half — a tab appearing unannounced is disorienting for anyone
+not watching the whole viewport, which is every screen reader user. `.vh` is
+visually hidden and read aloud.
+
+In-page anchors and the link back to `/` stay in the same tab; nothing is being
+left behind.
 
 ### Deliberately not checked
 
@@ -193,13 +222,13 @@ setup in Google Cloud.
 
 ### Which Hosting site this deploys to
 
-One Firebase project serves all three sites:
+One Firebase project serves them all:
 
 | Site | Domain | Deployed from |
 | --- | --- | --- |
 | default | `uractor.com` | this repo |
 | `uractor-downloads` | `downloads.uractor.com` | `larabail/UrActorAPP` |
-| `uractordeveloper` | `api.uractor.com` | `larabail/academy_awards_api` |
+| `uractordeveloper` | `developer.uractor.com`, and the `api.uractor.com` endpoint | `larabail/academy_awards_api` |
 
 `firebase.json` here names no `site`, so it targets the project's default —
 which is the one `uractor.com` resolves to. That relationship is implicit,

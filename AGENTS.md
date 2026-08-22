@@ -58,6 +58,13 @@ AA; anything that forms the edge of an interactive control clears 3:1, which is
 what `--edge` exists for. `--faint` is below that on purpose and must never
 border a link or button.
 
+### A link that opens a tab has to say so
+
+`downloads.uractor.com` and `developer.uractor.com` open in a new tab. Any link
+that does needs `rel="noopener"` and a visually hidden `(opens in a new tab)`,
+and the gate rejects it otherwise. Link humans at `developer.uractor.com`, not
+`api.uractor.com` — the latter is now the JSON endpoint and serves no pages.
+
 ### Keep `README.md` current
 
 It is the first map for anyone arriving. If a change alters the design's rules,
