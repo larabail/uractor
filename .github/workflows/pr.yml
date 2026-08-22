@@ -32,12 +32,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
-    # pull-requests: write is what lets the deploy action leave the preview
-    # URL as a sticky comment on the pull request. Without it the deploy still
-    # succeeds and the link goes nowhere.
+    # The deploy action needs all three:
+    #   contents: read        to check the branch out
+    #   pull-requests: write  to leave the preview URL as a sticky comment
+    #   checks: write         to publish the check run it reports status through
+    #
+    # The last one is easy to miss. Without a credential the deploy step is
+    # skipped, so the job passes green while never exercising the permission at
+    # all; adding the secret is what surfaces it, as a 403 carrying
+    # 'x-accepted-github-permissions: checks=write'.
     permissions:
       contents: read
       pull-requests: write
+      checks: write
 
     steps:
       - uses: actions/checkout@v7
