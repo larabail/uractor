@@ -1,0 +1,68 @@
+# Runs on every pull request.
+#
+# There is no build step to break here — the site is static — so "does it
+# build" is answered instead by validating the document and then actually
+# deploying it to a throwaway Firebase preview channel. A preview that fails
+# to publish is the same signal a failed build would have been, and the one
+# that succeeds gives the reviewer a URL rather than a diff to imagine.
+name: Pull request
+
+on:
+  pull_request:
+
+# A second push to the same pull request makes the first run irrelevant.
+concurrency:
+  group: pr-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  preview:
+    name: Preview channel
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Needed so the action can leave the preview URL on the pull request.
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Unlike the live deploy, a missing credential here is not a reason to
+      # fail. Nothing is being published, the validation above already ran,
+      # and a fork's pull request legitimately has no access to secrets. Say
+      # so plainly instead of going red for a reason the author cannot fix.
+      - name: Look for credentials
+        id: creds
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          if [ -n "${FIREBASE_SERVICE_ACCOUNT:-}" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain a skipped preview
+        if: steps.creds.outputs.present != 'true'
+        run: |
+          echo "::notice title=No preview::FIREBASE_SERVICE_ACCOUNT is not set on this repository, so no preview channel was published. The site checks above still ran."
+
+      - name: Deploy to a preview channel
+        if: steps.creds.outputs.present == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: actordb-cf981
+          channelId: pr-${{ github.event.number }}
+          expires: 7d
