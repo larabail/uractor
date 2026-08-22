@@ -7,6 +7,14 @@ asset that 404s, a heading level that skips, an image with no alt text, a
 stray <script> that quietly abandons the zero-JavaScript rule, or a
 credential pasted back into the tree.
 
+One page is checked for more than that. `profile.html` is the account and
+data page whose URL is declared in the Play Console Data safety form, and an
+Android release is blocked whenever it stops answering or stops saying what
+that form promises it says. So the parts of it a reviewer grades — the route
+that needs no app, the address in readable text, the statement that deletion
+is final, and a link to it from the homepage — are asserted rather than
+trusted to survive editing.
+
 Those are the things this checks. It deliberately depends on nothing outside
 the standard library, so it runs identically on a laptop and on a runner and
 cannot be broken by a dependency it did not pin.
@@ -26,9 +34,22 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
+
+# The account and data page. Its filename is fixed by something outside this
+# repository: it is the URL already declared in the Play Console Data safety
+# form, and Google rejected an Android release when that URL returned 404.
+# Renaming the file does not break this build, it breaks the store listing —
+# which is exactly why the name is written down here rather than inferred.
+ACCOUNT_PAGE = "profile.html"
+ACCOUNT_EMAIL = "larabailen.usa@gmail.com"
+
+# Deletion has to be described as final. Accept the ways a human would
+# reasonably write that, and nothing looser.
+PERMANENCE_PHRASES = ("cannot be undone", "can not be undone", "can't be undone")
 
 VOID = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -57,6 +78,7 @@ class Doc(HTMLParser):
         self.images: list[dict[str, str | None]] = []
         self.links: list[str] = []
         self.metas: list[dict[str, str | None]] = []
+        self.link_tags: list[dict[str, str | None]] = []
         self.scripts: list[dict[str, str | None]] = []
         self.html_attrs: dict[str, str | None] = {}
         self.title: str | None = None
@@ -65,6 +87,12 @@ class Doc(HTMLParser):
         self._in_title = False
         self._in_script: str | None = None
         self.script_bodies: list[tuple[str | None, str]] = []
+        self._text: list[str] = []
+
+    def text(self) -> str:
+        """Everything a reader sees, with the markup and the data blocks
+        taken out. Used to assert that a page says what it has to say."""
+        return " ".join("".join(self._text).split())
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -91,6 +119,8 @@ class Doc(HTMLParser):
             self._anchor_stack.append(record)
         if tag == "link" and a.get("href"):
             self.links.append(a["href"])
+        if tag == "link":
+            self.link_tags.append(a)
         if tag in ("img", "source") and a.get("src"):
             self.links.append(a["src"])
 
@@ -118,6 +148,8 @@ class Doc(HTMLParser):
             self.title = (self.title or "") + data
         if self._in_script is not None:
             self.script_bodies.append((self._in_script, data))
+        else:
+            self._text.append(data)
         for record in self._anchor_stack:
             record["text"] += data
 
@@ -181,11 +213,15 @@ def check_no_javascript(name: str, doc: Doc) -> None:
 
 
 def check_structured_data(name: str, doc: Doc) -> None:
+    """JSON-LD is the one <script> this site allows, on the grounds that it
+    executes nothing. That licence comes with an obligation: a block that
+    does not parse is worse than none at all, because nothing on the page
+    looks wrong until a crawler chokes on it. So every block on every page is
+    parsed, and the homepage's is additionally held to being the
+    SoftwareApplication that search results are built from."""
     blocks = [body for stype, body in doc.script_bodies
               if (stype or "").lower() == "application/ld+json"]
-    if name != "index.html":
-        return
-    if not blocks:
+    if name == "index.html" and not blocks:
         fail(name, "no application/ld+json block")
         return
     for block in blocks:
@@ -193,6 +229,11 @@ def check_structured_data(name: str, doc: Doc) -> None:
             data = json.loads(block)
         except json.JSONDecodeError as exc:
             fail(name, f"JSON-LD does not parse: {exc}")
+            continue
+        if not isinstance(data, dict) or not data.get("@type"):
+            fail(name, "JSON-LD has no @type")
+            continue
+        if name != "index.html":
             continue
         if data.get("@type") != "SoftwareApplication":
             fail(name, f"JSON-LD @type is {data.get('@type')!r}, expected SoftwareApplication")
@@ -210,10 +251,25 @@ REQUIRED_META = {
         ("property", "og:url"),
         ("name", "theme-color"),
     ],
+    ACCOUNT_PAGE: [
+        ("name", "description"),
+        ("property", "og:title"),
+        ("property", "og:description"),
+        ("property", "og:image"),
+        ("property", "og:url"),
+        ("name", "theme-color"),
+    ],
     "404.html": [
         ("name", "robots"),
         ("name", "theme-color"),
     ],
+}
+
+# Every page that is meant to be indexed states where it really lives. The
+# 404 is absent on purpose: it is served under whatever path was missed.
+CANONICAL = {
+    "index.html": "https://uractor.com/",
+    ACCOUNT_PAGE: f"https://uractor.com/{ACCOUNT_PAGE}",
 }
 
 
@@ -224,28 +280,27 @@ def check_meta(name: str, doc: Doc) -> None:
         if (attr, value) not in present:
             fail(name, f"missing <meta {attr}=\"{value}\">")
 
-    if name == "index.html":
-        canonical = any(
-            (l or "").strip() == "https://uractor.com/"
-            for l in _rel_hrefs(doc, "canonical")
-        )
-        if not canonical:
-            fail(name, "no <link rel=canonical> pointing at https://uractor.com/")
+    expected = CANONICAL.get(name)
+    if expected:
+        declared = [(tag.get("href") or "").strip() for tag in doc.link_tags
+                    if (tag.get("rel") or "").strip().lower() == "canonical"]
+        if expected not in declared:
+            fail(name, f"no <link rel=canonical> pointing at {expected}")
 
-        # og:image is an absolute URL, so it escapes the local-target check
-        # above. A broken one costs nothing at deploy time and everything the
-        # first time somebody pastes the link into a chat.
-        for meta in doc.metas:
-            if meta.get("property") != "og:image":
-                continue
-            content = (meta.get("content") or "").strip()
-            prefix = "https://uractor.com/"
-            if not content.startswith(prefix):
-                fail(name, f"og:image {content!r} is not an absolute https://uractor.com/ URL")
-                continue
-            target = PUBLIC / content[len(prefix):]
-            if not target.exists():
-                fail(name, f"og:image points at {content} which does not exist in public/")
+    # og:image is an absolute URL, so it escapes the local-target check
+    # elsewhere. A broken one costs nothing at deploy time and everything the
+    # first time somebody pastes the link into a chat.
+    for meta in doc.metas:
+        if meta.get("property") != "og:image":
+            continue
+        content = (meta.get("content") or "").strip()
+        prefix = "https://uractor.com/"
+        if not content.startswith(prefix):
+            fail(name, f"og:image {content!r} is not an absolute https://uractor.com/ URL")
+            continue
+        target = PUBLIC / content[len(prefix):]
+        if not target.exists():
+            fail(name, f"og:image points at {content} which does not exist in public/")
 
     if name == "404.html":
         robots = [m.get("content", "") for m in doc.metas if m.get("name") == "robots"]
@@ -253,18 +308,98 @@ def check_meta(name: str, doc: Doc) -> None:
             fail(name, "404 page is not marked noindex")
 
 
-def _rel_hrefs(doc: Doc, rel: str) -> list[str]:
-    out = []
-    index = PUBLIC / "index.html"
-    if not index.exists():
-        return out
-    for m in re.finditer(r"<link\b[^>]*>", index.read_text(encoding="utf-8")):
-        tag = m.group(0)
-        if re.search(rf'rel=["\']{rel}["\']', tag):
-            href = re.search(r'href=["\']([^"\']+)["\']', tag)
-            if href:
-                out.append(href.group(1))
-    return out
+def check_account_deletion(name: str, doc: Doc) -> None:
+    """The account and data page has a contract with Google Play, not just
+    with a reader.
+
+    An Android release was rejected because the URL declared in the Data
+    safety form returned 404. Restoring the page fixes that once; these
+    assertions are what stop the next edit from quietly breaking it again,
+    because the failure mode is invisible here and only shows up weeks later
+    as a blocked release.
+
+    Each rule below is something the policy is graded on: a route to deletion
+    that needs no app installed and no password remembered, the address in
+    text a person can copy, and an unambiguous statement that deletion is
+    final.
+    """
+    if name != ACCOUNT_PAGE:
+        return
+
+    mailto = [a for a in doc.anchors
+              if (a["attrs"].get("href") or "").strip().lower().startswith("mailto:")]
+    if not mailto:
+        fail(name, "no mailto: link — somebody who has uninstalled the app, or "
+                   "lost the password the in-app route re-authenticates with, "
+                   "must still have a way to ask for deletion")
+    elif not any(ACCOUNT_EMAIL in (a["attrs"].get("href") or "") for a in mailto):
+        fail(name, f"no mailto: link to {ACCOUNT_EMAIL}")
+
+    text = doc.text()
+    if ACCOUNT_EMAIL not in text:
+        fail(name, f"{ACCOUNT_EMAIL} appears only inside an href — show it as "
+                   "text as well, so it can be read and copied without a mail "
+                   "client configured")
+
+    if not any(phrase in text.lower() for phrase in PERMANENCE_PHRASES):
+        fail(name, "does not say deletion cannot be undone")
+
+    robots = " ".join((m.get("content") or "") for m in doc.metas
+                      if (m.get("name") or "").lower() == "robots")
+    if "noindex" in robots.lower():
+        fail(name, "is marked noindex — the deletion route has to stay findable")
+
+
+def check_discoverability(docs: dict[str, Doc]) -> None:
+    """Play asks that the deletion route be readily discoverable, and an
+    orphan page is poor practice whoever is asking. The homepage links to
+    it, so that the page is reachable by reading rather than by knowing."""
+    index = docs.get("index.html")
+    if index is None or ACCOUNT_PAGE not in docs:
+        return
+    wanted = f"/{ACCOUNT_PAGE}"
+    if not any(href.strip().split("?")[0] == wanted for href in index.links):
+        fail("index.html", f"does not link to {wanted} — the account and data "
+                           "page has to be reachable from the homepage")
+
+
+# The 404 is deliberately absent from the sitemap: it is served in place of
+# a page that does not exist, and inviting a crawler to index it is asking
+# for it to be the result somebody clicks.
+SITEMAP_EXEMPT = {"404.html"}
+
+
+def check_sitemap() -> None:
+    path = PUBLIC / "sitemap.xml"
+    if not path.exists():
+        fail("sitemap.xml", "missing")
+        return
+    try:
+        root = ElementTree.fromstring(path.read_text(encoding="utf-8"))
+    except ElementTree.ParseError as exc:
+        fail("sitemap.xml", f"does not parse: {exc}")
+        return
+
+    prefix = "https://uractor.com/"
+    locs = [(el.text or "").strip() for el in root.iter()
+            if el.tag.rsplit("}", 1)[-1] == "loc"]
+
+    listed: set[str] = set()
+    for loc in locs:
+        if not loc.startswith(prefix):
+            fail("sitemap.xml", f"{loc!r} is not an absolute {prefix} URL")
+            continue
+        rest = loc[len(prefix):] or "index.html"
+        listed.add(rest)
+        if not (PUBLIC / rest).exists():
+            fail("sitemap.xml", f"lists {loc} which does not exist in public/")
+
+    for page in sorted(PUBLIC.glob("*.html")):
+        if page.name in SITEMAP_EXEMPT:
+            continue
+        if page.name not in listed:
+            fail("sitemap.xml", f"{page.name} is not listed — a page nothing "
+                                "points at may as well not have deployed")
 
 
 NEW_TAB_HINT = "opens in a new tab"
@@ -412,10 +547,12 @@ def main(argv: list[str] | None = None) -> int:
     if not pages:
         fail("public/", "no HTML pages found")
 
+    docs: dict[str, Doc] = {}
     for page in pages:
         raw = page.read_text(encoding="utf-8")
         doc = parse(page)
         name = page.name
+        docs[name] = doc
         check_structure(name, doc)
         check_headings(name, doc)
         check_images(name, doc)
@@ -425,6 +562,10 @@ def main(argv: list[str] | None = None) -> int:
         check_new_tab_links(name, doc)
         check_local_targets(name, doc)
         check_anchors(name, doc, raw)
+        check_account_deletion(name, doc)
+
+    check_discoverability(docs)
+    check_sitemap()
 
     for sheet in sorted(PUBLIC.glob("*.css")):
         check_css(sheet)
@@ -441,7 +582,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"OK — {checked} pass structure, headings, alt text, metadata,")
     print("     zero-JavaScript, structured data, local targets, anchors,")
-    print("     new-tab link safety, stylesheet integrity, hosting config")
+    print("     new-tab link safety, stylesheet integrity, hosting config,")
+    print("     sitemap coverage, the account deletion contract")
     print("     and secret scanning.")
     return 0
 

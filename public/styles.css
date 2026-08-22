@@ -409,6 +409,56 @@ h1 em { font-style: normal; color: var(--gold); display: block; }
   .exits a + a { border-left: 0; border-top: 1px solid var(--edge); }
 }
 
+/* ------------------------------------------- the account and data page -- */
+/* profile.html is the plainest document on the site: a procedure, an address
+   and a list of what goes. It borrows the chapter furniture wholesale and
+   adds only the two things prose there needs and the rest of the site never
+   did — a real bulleted list, and a block that states an email address as
+   selectable text rather than hiding it behind a button.                    */
+
+.chapter ul {
+  max-width: 640px;
+  margin-top: 22px;
+  padding-left: 22px;
+  font-size: 16.5px;
+  line-height: 1.78;
+  color: var(--prose);
+}
+.chapter ul li::marker { color: var(--gold); }
+.chapter ul li + li { margin-top: 10px; }
+.chapter ul b { color: var(--bone); font-weight: 500; }
+.chapter ul + p { margin-top: 22px; }
+
+/* The email route, set like a line on a slate. --edge, not --faint, because
+   the address inside it is a link and the box reads as its boundary.        */
+.wire {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 12px 20px;
+  max-width: 640px;
+  margin: 28px 0;
+  padding: 22px 24px;
+  border: 1px solid var(--edge);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.wire dt {
+  padding-top: 2px;
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.wire dd { color: var(--prose); overflow-wrap: anywhere; }
+.wire dd a { color: var(--gold); border-bottom: 1px solid var(--edge); }
+.wire dd a:hover { border-color: var(--gold); }
+
+@media (max-width: 520px) {
+  .wire { grid-template-columns: 1fr; gap: 2px; }
+  .wire dt + dd { margin-bottom: 10px; }
+}
+
 /* -------------------------------------------------------- end credits --- */
 
 .credits { padding: 78px 0 70px; }
@@ -439,7 +489,10 @@ h1 em { font-style: normal; color: var(--gold); display: block; }
   color: var(--dim);
 }
 .crow dd { text-align: left; }
-.crow dd a { border-bottom: 1px solid var(--faint); }
+/* --edge, not --faint. These links are the same colour as the text around
+   them, so the underline is the only thing that identifies them as links,
+   and 1.4.11 applies to it. */
+.crow dd a { border-bottom: 1px solid var(--edge); }
 .crow dd a:hover { color: var(--gold); border-color: var(--gold); }
 
 .fin {
