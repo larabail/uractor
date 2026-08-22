@@ -1,15 +1,16 @@
 # uractor.com
 
-The marketing site for [UrActor](https://github.com/larabail/UrActorAPP) — a
-single static page that says what the app is and points at the two places you
-might actually want to go: the downloads and the API.
+The site for [UrActor](https://github.com/larabail/UrActorAPP) — a landing page
+that says what the app is and points at the two places you might actually want
+to go, and an account and data page that says how to delete your account and
+everything in it.
 
-It is deliberately small. No build step, no framework, no JavaScript. Three
+It is deliberately small. No build step, no framework, no JavaScript. Four
 files and a folder of images.
 
 ## The design — "The Reel"
 
-The page presents itself as a film print you scrub through, because that is a
+The site presents itself as a film print you scrub through, because that is a
 metaphor the subject matter actually earns: a thing that records what you watch
 should not look like every other dark SaaS landing page.
 
@@ -23,16 +24,20 @@ should not look like every other dark SaaS landing page.
 | Features | A numbered shot list, not a grid of cards |
 | Footer | End credits — a `<dl>` of role/name pairs, closing on **Fin** |
 
+Every page is built from the same furniture. `profile.html` is the plainest of
+them — a numbered procedure where the landing page has a shot list — and adds
+only what prose with real lists and a readable email address needed.
+
 ### The rule underneath it
 
 Borrowed from [LaraOS](https://github.com/larabail/laraos): **the plain
 accessible document is built first, and the concept is painted on top.** The
 metaphor is decoration over markup that reads correctly with CSS disabled.
 
-- **Zero JavaScript.** Not "a small amount" — none. The only `<script>` on the
+- **Zero JavaScript.** Not "a small amount" — none. The only `<script>` on any
   page is `application/ld+json` metadata, which executes nothing.
-- One semantic document: `header`, `nav`, `main`, `section`, `h1 → h2 → h3` in
-  order, real `<a href>` everywhere.
+- One semantic document per page: `header`, `nav`, `main`, `section`,
+  `h1 → h2 → h3` in order, real `<a href>` everywhere.
 - Skip link, visible `:focus-visible`, and `prefers-reduced-motion` honoured.
 - `SoftwareApplication` JSON-LD for search results.
 
@@ -55,11 +60,41 @@ family. Every text colour clears WCAG AA against `--black`:
 border of a button or link, since non-text contrast applies to those. That is
 what `--edge` exists for.
 
+## The account and data page
+
+`public/profile.html` explains how to delete a UrActor account and what goes
+with it. It exists because Google Play requires a route to account deletion
+that a reviewer can reach without installing anything, and it is graded on what
+it says rather than merely on answering.
+
+**Its filename is fixed by something outside this repository.** The Play
+Console Data safety form declares `https://uractor.com/profile.html`, and an
+Android release was rejected because that URL returned 404. Renaming the file
+does not break this build — it breaks the store listing, and the declared URL
+then has to be edited and re-reviewed. If the page ever moves, the form has to
+move first.
+
+So `check_site.py` asserts the parts Play grades, because the failure mode is
+invisible here and only surfaces weeks later as a blocked release:
+
+- a `mailto:` route to deletion, for anyone who has uninstalled the app or lost
+  the password that the in-app confirmation re-authenticates with
+- the address in readable text as well as inside the `href`, so it can be
+  copied by somebody with no mail client configured
+- an unambiguous statement that deletion cannot be undone
+- the page is not `noindex`, is listed in `sitemap.xml`, and is linked from the
+  homepage's end credits
+
+What the page claims about the app comes from the app's own
+`lib/popups/settings_pop_up.dart` and nowhere else. If that flow changes, this
+page is wrong until it is changed here too.
+
 ## What is here
 
 ```
 public/
-  index.html      the page
+  index.html      the landing page
+  profile.html    account and data — how to delete an account, and what goes
   404.html        "reel missing", same styling
   styles.css      all of the styling
   robots.txt
@@ -84,7 +119,7 @@ firebase.json     hosting config
 
 | Site | What it is | Where it comes from |
 | --- | --- | --- |
-| `uractor.com` | This page | This repo |
+| `uractor.com` | This site | This repo |
 | `downloads.uractor.com` | App releases for every platform | The [app repo's](https://github.com/larabail/UrActorAPP) release workflow |
 | `developer.uractor.com` | Academy Award API documentation and key management | `larabail/academy_awards_api` |
 | `api.uractor.com` | The API endpoint itself — JSON only, no pages | `larabail/academy_awards_api` |
@@ -144,12 +179,18 @@ domain unnoticed:
 - every `<img>` has `alt`
 - **no executable `<script>`** — the zero-JavaScript rule, enforced rather than
   merely intended. `application/ld+json` is allowed because it runs nothing
-- the JSON-LD parses and is still a `SoftwareApplication`
-- required metadata is present, the canonical URL is right, and the 404 is
-  `noindex`
-- every root-relative `href`/`src`, and the absolute `og:image`, resolves to a
+- the JSON-LD on every page parses, and the homepage's is still a
+  `SoftwareApplication`
+- required metadata is present on each page, each canonical URL points at the
+  page carrying it, and the 404 is `noindex`
+- every root-relative `href`/`src`, and every absolute `og:image`, resolves to a
   real file in `public/`
 - every in-page `#anchor` has a matching `id`
+- every page but the 404 is listed in `sitemap.xml`, and every `<loc>` there
+  resolves to a real file
+- **the account and data page still keeps its contract with Google Play** — the
+  email route, the readable address, the statement that deletion is final, and
+  a link to it from the homepage. See above
 - **every `target="_blank"` carries `rel="noopener"` and announces itself** —
   see below
 - the stylesheet's braces balance and every `var(--token)` is defined
@@ -161,9 +202,9 @@ It depends on nothing outside the Python standard library. There is no
 install step to fail, no lockfile to drift, and no dependency that can
 quietly change what a green build means.
 
-`tool/test_check_site.py` breaks the site nineteen different ways and asserts
-each one is caught, because a gate that only ever passes is indistinguishable
-from no gate. Run both locally:
+`tool/test_check_site.py` breaks the site thirty-three different ways and
+asserts each one is caught, because a gate that only ever passes is
+indistinguishable from no gate. Run both locally:
 
 ```bash
 python3 tool/check_site.py
@@ -189,8 +230,10 @@ the accessibility half — a tab appearing unannounced is disorienting for anyon
 not watching the whole viewport, which is every screen reader user. `.vh` is
 visually hidden and read aloud.
 
-In-page anchors and the link back to `/` stay in the same tab; nothing is being
-left behind.
+In-page anchors, the link back to `/` and the link to `/profile.html` stay in
+the same tab; nothing is being left behind. The `mailto:` links on the account
+and data page hand off to a mail client rather than opening a tab, so they take
+neither half of the convention either.
 
 ### Deliberately not checked
 
@@ -235,6 +278,11 @@ which is the one `uractor.com` resolves to. That relationship is implicit,
 which is exactly why `deploy.yml` ends by fetching `https://uractor.com/` and
 asserting this revision's markup came back. Without it, repointing the default
 site would leave deploys passing while the domain served something else.
+
+It fetches `https://uractor.com/profile.html` in the same step, because that
+URL is declared in the Play Console Data safety form and its returning 404 is
+what blocked an Android release in the first place. A deploy that stopped
+serving it should fail here, not in a store review weeks later.
 
 ## Previewing
 

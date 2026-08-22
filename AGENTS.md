@@ -1,8 +1,8 @@
 # Working in this repository
 
-This repo is the source of [uractor.com](https://uractor.com) — one static
-page, no build step, no framework, no JavaScript. `README.md` covers what it is
-and how it works; this file covers how work gets done.
+This repo is the source of [uractor.com](https://uractor.com) — two static
+pages, no build step, no framework, no JavaScript. `README.md` covers what it
+is and how it works; this file covers how work gets done.
 
 ## The rules
 
@@ -22,7 +22,7 @@ Commits must not carry `Co-authored-by:` lines, and in particular must not
 attribute anything to Copilot. If your tooling adds one by default, strip it
 before committing. This applies to squash-merge commit bodies too.
 
-### The page ships no JavaScript
+### The site ships no JavaScript
 
 This is the rule the whole design rests on, and it is enforced rather than
 merely intended — `tool/check_site.py` fails the build on any executable
@@ -122,6 +122,10 @@ markup came back. Do not remove that step.
   the body while explaining it. GitHub scans the whole message, so a commit that
   merely mentions it runs no workflows at all, and the pull request then sits
   with no checks and nothing to say why.
+- **Do not rename `public/profile.html`.** The name reads like a leftover, but
+  it is the URL declared in the Play Console Data safety form, and an Android
+  release was rejected when it returned 404. Renaming it does not break the
+  build, it blocks the next release. The form has to move first.
 - The `UrActor` wordmark in the masthead is a single flex item on purpose. Split
   `Ur` and `Actor` into two children and the container's `gap` opens a space in
   the middle of the name.

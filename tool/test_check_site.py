@@ -51,6 +51,17 @@ def edit(root: Path, rel: str, old: str, new: str) -> None:
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
+def edit_all(root: Path, rel: str, old: str, new: str) -> None:
+    """Some rules only fail once every instance is gone — a page keeps its
+    route to deletion if one of two mailto links survives — so those cases
+    have to remove all of them rather than the first."""
+    path = root / rel
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise AssertionError(f"fixture text not found in {rel}: {old!r}")
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
 # Fixtures are assembled at runtime rather than written out. A test file that
 # contains a literal key marker trips this repository's own scanner, every
 # other scanner in the ecosystem, and GitHub secret scanning — all to store a
@@ -174,6 +185,84 @@ CASES: list[tuple[str, object, str]] = [
         "a secret in a Python file is caught",
         lambda r: (r / "deploy_helper.py").write_text("TOKEN = " + repr("ghp_" + "z" * 36) + "\n"),
         "committed secret",
+    ),
+
+    # ------------------------------------------------------------------
+    # The account and data page. Every case below is a way the Play Data
+    # safety declaration could be broken by an edit that looks harmless
+    # here and only surfaces later as a rejected Android release.
+    # ------------------------------------------------------------------
+    (
+        "an account page with no email route is caught",
+        lambda r: edit_all(r, "public/profile.html", 'href="mailto:',
+                           'href="https://example.invalid/?to='),
+        "way to ask for deletion",
+    ),
+    (
+        "an account page that only hides the address in a link is caught",
+        lambda r: edit_all(r, "public/profile.html",
+                           ">larabailen.usa@gmail.com</a>", ">Email us</a>"),
+        "appears only inside an href",
+    ),
+    (
+        "an account page that stops saying deletion is final is caught",
+        lambda r: edit_all(r, "public/profile.html", "cannot be undone", "is what it is"),
+        "does not say deletion cannot be undone",
+    ),
+    (
+        "an account page hidden from search is caught",
+        lambda r: edit(r, "public/profile.html", '<meta name="theme-color"',
+                       '<meta name="robots" content="noindex">\n<meta name="theme-color"'),
+        "has to stay findable",
+    ),
+    (
+        "an account page the homepage no longer links to is caught",
+        lambda r: edit(r, "public/index.html",
+                       '<a href="/profile.html">Account and data</a>',
+                       "Account and data"),
+        "does not link to /profile.html",
+    ),
+    (
+        "an account page missing its meta description is caught",
+        lambda r: edit(r, "public/profile.html", '<meta name="description"',
+                       '<meta name="descriptionx"'),
+        'missing <meta name="description">',
+    ),
+    (
+        "an account page canonicalised to the wrong URL is caught",
+        lambda r: edit(r, "public/profile.html",
+                       '<link rel="canonical" href="https://uractor.com/profile.html">',
+                       '<link rel="canonical" href="https://uractor.com/">'),
+        "no <link rel=canonical> pointing at https://uractor.com/profile.html",
+    ),
+    (
+        "a broken og:image away from the homepage is caught",
+        lambda r: edit(r, "public/profile.html",
+                       'content="https://uractor.com/assets/mark-512.png"',
+                       'content="https://uractor.com/assets/gone.png"'),
+        "og:image points at",
+    ),
+    (
+        "broken JSON-LD away from the homepage is caught",
+        lambda r: edit(r, "public/profile.html", '"@type": "WebPage"', '"@type" "WebPage"'),
+        "JSON-LD does not parse",
+    ),
+    (
+        "a page missing from the sitemap is caught",
+        lambda r: edit(r, "public/sitemap.xml",
+                       "  <url>\n"
+                       "    <loc>https://uractor.com/profile.html</loc>\n"
+                       "    <changefreq>yearly</changefreq>\n"
+                       "    <priority>0.5</priority>\n"
+                       "  </url>\n",
+                       ""),
+        "is not listed",
+    ),
+    (
+        "a sitemap entry pointing nowhere is caught",
+        lambda r: edit(r, "public/sitemap.xml", "https://uractor.com/profile.html",
+                       "https://uractor.com/gone.html"),
+        "does not exist in public/",
     ),
 ]
 

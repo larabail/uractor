@@ -9,6 +9,9 @@ firebase-debug.*.log*
 # Dependencies
 node_modules/
 
+# Byte-code from running the checker's own tests
+__pycache__/
+
 # Environment and credentials — never commit these
 .env
 *.pem

@@ -77,27 +77,53 @@ jobs:
 
       # Proves the deploy reached the domain rather than only the API. Hosting
       # propagation is quick but not instant, so this retries before giving
-      # up, and looks for a string the page cannot render without.
+      # up, and looks for strings each page cannot render without.
+      #
+      # profile.html is fetched by its exact URL as well as by content,
+      # because that URL is declared in the Play Console Data safety form and
+      # an Android release was rejected when it returned 404. A deploy that
+      # quietly stopped serving it would block a release weeks later, with
+      # nothing here to say why.
       - name: Smoke test uractor.com
         run: |
           set -euo pipefail
 
-          for attempt in 1 2 3 4 5 6; do
-            body="$(curl -fsSL --max-time 20 https://uractor.com/ || true)"
+          serves() {
+            url="$1"; shift
+            for attempt in 1 2 3 4 5 6; do
+              body="$(curl -fsSL --max-time 20 "$url" || true)"
+              missing=""
+              for needle in "$@"; do
+                if ! printf '%s' "$body" | grep -q "$needle"; then
+                  missing="$needle"
+                fi
+              done
+              if [ -z "$missing" ]; then
+                return 0
+              fi
+              echo "Attempt $attempt: $url has not served $missing yet."
+              sleep 10
+            done
+            return 1
+          }
 
-            if printf '%s' "$body" | grep -q 'id="shotlist"' \
-               && printf '%s' "$body" | grep -q 'application/ld+json'; then
-              echo "uractor.com is serving this revision."
-              exit 0
-            fi
+          if ! serves https://uractor.com/ 'id="shotlist"' 'application/ld+json'; then
+            echo "" >&2
+            echo "uractor.com did not serve the expected markup after the deploy" >&2
+            echo "reported success. Check that the default Hosting site of" >&2
+            echo "actordb-cf981 is still the one uractor.com points at, and that" >&2
+            echo "no other repository has deployed over it." >&2
+            exit 1
+          fi
+          echo "uractor.com is serving this revision."
 
-            echo "Attempt $attempt: not serving the expected markup yet."
-            sleep 10
-          done
-
-          echo "" >&2
-          echo "uractor.com did not serve the expected markup after the deploy" >&2
-          echo "reported success. Check that the default Hosting site of" >&2
-          echo "actordb-cf981 is still the one uractor.com points at, and that" >&2
-          echo "no other repository has deployed over it." >&2
-          exit 1
+          if ! serves https://uractor.com/profile.html 'mailto:'; then
+            echo "" >&2
+            echo "https://uractor.com/profile.html is not serving the account and" >&2
+            echo "data page. That URL is declared in the Play Console Data safety" >&2
+            echo "form, and an Android release was rejected once already because" >&2
+            echo "it returned 404 — so this blocks a release rather than being" >&2
+            echo "cosmetic. Do not rename or remove public/profile.html." >&2
+            exit 1
+          fi
+          echo "uractor.com/profile.html is serving the account and data page."
