@@ -7,12 +7,60 @@ might actually want to go: the downloads and the API.
 It is deliberately small. No build step, no framework, no JavaScript. Three
 files and a folder of images.
 
+## The design — "The Reel"
+
+The page presents itself as a film print you scrub through, because that is a
+metaphor the subject matter actually earns: a thing that records what you watch
+should not look like every other dark SaaS landing page.
+
+| Device | What it is |
+| --- | --- |
+| Sprocket holes down both margins | A repeating gradient on `.reel::before/::after`. No markup. |
+| Chapter rail with timecodes | A real `<nav>` of in-page anchors, fixed to the left above 1180px |
+| The gold scrubber | `animation-timeline: scroll()` — CSS scroll-driven, **no JavaScript** |
+| Academy leader | A conic-gradient countdown ring masked around the app icon |
+| Slate line | `Reel 01 · Format Diary · Sound Optional · Cert Free` |
+| Features | A numbered shot list, not a grid of cards |
+| Footer | End credits — a `<dl>` of role/name pairs, closing on **Fin** |
+
+### The rule underneath it
+
+Borrowed from [LaraOS](https://github.com/larabail/laraos): **the plain
+accessible document is built first, and the concept is painted on top.** The
+metaphor is decoration over markup that reads correctly with CSS disabled.
+
+- **Zero JavaScript.** Not "a small amount" — none. The only `<script>` on the
+  page is `application/ld+json` metadata, which executes nothing.
+- One semantic document: `header`, `nav`, `main`, `section`, `h1 → h2 → h3` in
+  order, real `<a href>` everywhere.
+- Skip link, visible `:focus-visible`, and `prefers-reduced-motion` honoured.
+- `SoftwareApplication` JSON-LD for search results.
+
+### Colour and contrast
+
+Palette descends from `api.uractor.com` so the three UrActor sites read as one
+family. Every text colour clears WCAG AA against `--black`:
+
+| Token | Ratio | Used for |
+| --- | --- | --- |
+| `--bone` `#F2EFE6` | 17.3 | body and headings |
+| `--prose` `#CFCAC0` | 12.2 | chapter prose |
+| `--gold` `#E4B462` | 10.4 | accents, timecodes, primary button |
+| `--prose-2` `#B6B1A8` | 9.3 | secondary prose |
+| `--dim` `#8C8880` | 5.6 | rail labels, metadata |
+| `--edge` `#5C5E62` | 3.1 | **borders of interactive things** (1.4.11) |
+| `--faint` `#2E3033` | 1.8 | decorative rules only — never a control edge |
+
+`--faint` is deliberately below the threshold and must never be used on the
+border of a button or link, since non-text contrast applies to those. That is
+what `--edge` exists for.
+
 ## What is here
 
 ```
 public/
   index.html      the page
-  404.html        not-found page, same styling
+  404.html        "reel missing", same styling
   styles.css      all of the styling
   robots.txt
   sitemap.xml
@@ -28,9 +76,6 @@ firebase.json     hosting config
 | `uractor.com` | This page | This repo |
 | `downloads.uractor.com` | App releases for every platform | The [app repo's](https://github.com/larabail/UrActorAPP) release workflow |
 | `api.uractor.com` | Academy Award API and key management | `larabail/academy_awards_api` |
-
-The palette here is taken from `api.uractor.com` — black, `#C69749` gold — so
-the three read as one family.
 
 ## Branding
 
@@ -49,6 +94,10 @@ cp "$SRC" public/assets/favicon-32.png && sips -Z 32 public/assets/favicon-32.pn
 
 Do not reintroduce the old horizontal `logo.png` wordmark or the black
 `round_logo.png` badge. Both predate the current icon.
+
+One trap worth knowing: the `UrActor` wordmark in the masthead is a single flex
+item (`.mark .name`) on purpose. Split `Ur` and `Actor` into two children and
+the flex container's `gap` opens a space in the middle of the name.
 
 ## Previewing
 
@@ -77,7 +126,7 @@ which `uractor.com` points at.
 
 Film and television metadata comes from [TMDB](https://www.themoviedb.org/),
 and IMDb ratings from [OMDb](https://www.omdbapi.com/). Neither endorses
-UrActor. Both must stay credited in the footer.
+UrActor. Both must stay credited in the end credits.
 
 ## A note on this repo's history
 

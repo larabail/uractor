@@ -3,28 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found — UrActor</title>
+<title>Reel missing — UrActor</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0E1114">
+<meta name="theme-color" content="#08090A">
+
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/mark-192.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
-<main class="notfound">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
   <div>
-    <img class="hero-mark" src="/assets/mark-512.png" alt="UrActor" width="92" height="92">
-    <p class="notfound-code">404</p>
-    <h1>Nothing showing here.</h1>
-    <p>That page has left the building. The diary, the downloads and the API are all still where you left them.</p>
-    <div class="btn-row btn-row--center">
-      <a class="btn btn--primary" href="/">Back to uractor.com</a>
-      <a class="btn btn--secondary" href="https://downloads.uractor.com">Download the app</a>
+    <a class="mark" href="/">
+      <img src="/assets/mark-192.png" alt="" width="22" height="22">
+      <span class="name">Ur<i>Actor</i></span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="https://downloads.uractor.com">Download</a>
+      <a href="https://api.uractor.com">API</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="reel reel--404">
+  <div>
+    <p class="slate">
+      <span>Reel <b>404</b></span>
+      <span>Status <b>Missing</b></span>
+      <span>Print <b>Lost</b></span>
+    </p>
+
+    <div class="leader">
+      <img src="/assets/mark-512.png" alt="UrActor" width="96" height="96">
     </div>
+
+    <h1>Reel<em>missing.</em></h1>
+
+    <p class="tagline">That page never made the final cut. The diary, the downloads and the API are all still where you left them.</p>
+
+    <p class="acts">
+      <a class="go" href="/">Back to the start →</a>
+      <a class="alt" href="https://downloads.uractor.com">Download the app</a>
+    </p>
   </div>
 </main>
 
