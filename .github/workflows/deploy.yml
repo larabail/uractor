@@ -4,9 +4,10 @@
 # here not "will it compile" but "will it go to the right place". This
 # project owns three Hosting sites in one Firebase project:
 #
-#   default            uractor.com               this repo
-#   uractor-downloads  downloads.uractor.com     larabail/UrActorAPP
-#   uractordeveloper   api.uractor.com           larabail/academy_awards_api
+#   default            uractor.com                  this repo
+#   uractor-downloads  downloads.uractor.com        larabail/UrActorAPP
+#   uractordeveloper   developer.uractor.com        larabail/academy_awards_api
+#                      and the api.uractor.com endpoint
 #
 # firebase.json here names no site, so it targets the project's default,
 # which is the one uractor.com resolves to. The smoke test at the end exists

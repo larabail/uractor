@@ -60,6 +60,8 @@ class Doc(HTMLParser):
         self.scripts: list[dict[str, str | None]] = []
         self.html_attrs: dict[str, str | None] = {}
         self.title: str | None = None
+        self.anchors: list[dict] = []
+        self._anchor_stack: list[dict] = []
         self._in_title = False
         self._in_script: str | None = None
         self.script_bodies: list[tuple[str | None, str]] = []
@@ -83,7 +85,11 @@ class Doc(HTMLParser):
             self._in_script = a.get("type")
         elif tag == "a" and a.get("href"):
             self.links.append(a["href"])
-        elif tag == "link" and a.get("href"):
+        if tag == "a":
+            record = {"attrs": a, "text": "", "pos": self.getpos()}
+            self.anchors.append(record)
+            self._anchor_stack.append(record)
+        if tag == "link" and a.get("href"):
             self.links.append(a["href"])
         if tag in ("img", "source") and a.get("src"):
             self.links.append(a["src"])
@@ -93,6 +99,8 @@ class Doc(HTMLParser):
             self._in_title = False
         if tag == "script":
             self._in_script = None
+        if tag == "a" and self._anchor_stack:
+            self._anchor_stack.pop()
         if tag in VOID:
             return
         if not self.stack:
@@ -110,6 +118,8 @@ class Doc(HTMLParser):
             self.title = (self.title or "") + data
         if self._in_script is not None:
             self.script_bodies.append((self._in_script, data))
+        for record in self._anchor_stack:
+            record["text"] += data
 
 
 def parse(path: Path) -> Doc:
@@ -257,6 +267,36 @@ def _rel_hrefs(doc: Doc, rel: str) -> list[str]:
     return out
 
 
+NEW_TAB_HINT = "opens in a new tab"
+
+
+def check_new_tab_links(name: str, doc: Doc) -> None:
+    """A link that opens a tab has to say so, and must not hand the new
+    document a reference back to this one.
+
+    `rel=noopener` is the security half: without it the opened page gets a
+    `window.opener` handle and can navigate this tab somewhere else. The
+    visually hidden hint is the accessibility half — a tab appearing
+    unannounced is disorienting for anyone who is not watching the whole
+    viewport, which is the situation of every screen reader user.
+    """
+    for anchor in doc.anchors:
+        attrs = anchor["attrs"]
+        if (attrs.get("target") or "").lower() != "_blank":
+            continue
+
+        href = attrs.get("href") or "(no href)"
+        rel = (attrs.get("rel") or "").lower().split()
+        line = anchor["pos"][0]
+
+        if "noopener" not in rel:
+            fail(name, f'line {line}: <a href="{href}"> opens a new tab without rel="noopener"')
+
+        if NEW_TAB_HINT not in anchor["text"].lower():
+            fail(name, f'line {line}: <a href="{href}"> opens a new tab without saying so '
+                       f'(add a .vh span reading "{NEW_TAB_HINT}")')
+
+
 def check_local_targets(name: str, doc: Doc) -> None:
     """Every root-relative href/src must exist under public/."""
     for href in doc.links:
@@ -382,6 +422,7 @@ def main(argv: list[str] | None = None) -> int:
         check_no_javascript(name, doc)
         check_structured_data(name, doc)
         check_meta(name, doc)
+        check_new_tab_links(name, doc)
         check_local_targets(name, doc)
         check_anchors(name, doc, raw)
 
@@ -400,7 +441,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"OK — {checked} pass structure, headings, alt text, metadata,")
     print("     zero-JavaScript, structured data, local targets, anchors,")
-    print("     stylesheet integrity, hosting config and secret scanning.")
+    print("     new-tab link safety, stylesheet integrity, hosting config")
+    print("     and secret scanning.")
     return 0
 
 

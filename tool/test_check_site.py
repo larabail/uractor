@@ -142,6 +142,20 @@ CASES: list[tuple[str, object, str]] = [
         "not actordb-cf981",
     ),
     (
+        "a new-tab link without rel=noopener is caught",
+        lambda r: edit(r, "public/index.html",
+                       '<a class="go" href="https://downloads.uractor.com" target="_blank" rel="noopener">',
+                       '<a class="go" href="https://downloads.uractor.com" target="_blank">'),
+        'without rel="noopener"',
+    ),
+    (
+        "a new-tab link that does not announce itself is caught",
+        lambda r: edit(r, "public/index.html",
+                       'Download →<span class="vh"> (opens in a new tab)</span>',
+                       "Download →"),
+        "opens a new tab without saying so",
+    ),
+    (
         "a committed private key is caught",
         lambda r: (r / "public" / "leak.txt").write_text(FAKE_PEM),
         "committed secret",
