@@ -1,0 +1,24 @@
+# Every change needs review from the owner.
+#
+# This file only requests a review on its own. It has teeth when branch
+# protection on master requires review from code owners, which is what makes
+# "approved by the owner" a rule rather than a habit.
+#
+# The last matching pattern wins, so the catch-all comes first and the narrower
+# paths below survive anyone adding a later pattern.
+
+* @larabail
+
+# The deploy path. A change here can publish to the wrong Hosting site or leak
+# the credential that publishes to the right one.
+/.github/ @larabail
+/firebase.json @larabail
+/.firebaserc @larabail
+
+# The gate itself. Weakening it is how a broken site reaches the domain
+# reporting green.
+/tool/ @larabail
+
+# Licence and security policy.
+/LICENSE @larabail
+/SECURITY.md @larabail

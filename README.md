@@ -68,10 +68,14 @@ public/
 tool/
   check_site.py       the pull request gate
   test_check_site.py  proves the gate fails when it should
-.github/workflows/
-  checks.yml      shared validation
-  pr.yml          checks + preview channel
-  deploy.yml      checks + live deploy + smoke test
+.github/
+  workflows/      checks.yml, pr.yml, deploy.yml
+  CODEOWNERS      every path is owned by @larabail
+  dependabot.yml  keeps the pinned actions current
+  pull_request_template.md
+AGENTS.md         the working agreement
+LICENSE           source-available, not open source
+SECURITY.md       how to report, and what the history contained
 firebase.json     hosting config
 .firebaserc       Firebase project (actordb-cf981)
 ```
@@ -222,6 +226,36 @@ The manual escape hatch, if CI is unavailable:
 ```bash
 firebase deploy --only hosting
 ```
+
+## Contributing
+
+`master` is deployed on every merge, so nothing lands on it directly. Branch,
+open a pull request, and fill in the template. The working agreement —
+branch naming, commit convention, the rules the design depends on — is in
+[AGENTS.md](AGENTS.md).
+
+Every pull request needs the owner's approval and a green gate before it can
+merge.
+
+## Licence
+
+Source-available, **not open source**. See [LICENSE](LICENSE).
+
+The source is published so it can be read, audited and learned from. Reading,
+quoting with attribution, and running it locally to evaluate or to prepare a
+contribution are all fine. Hosting it, republishing it, or reusing its design
+or code elsewhere needs written permission first.
+
+The UrActor name and the app icon in `public/assets/` are branding, not sample
+assets, and are excluded from all of the above.
+
+## Security
+
+Report privately through [security advisories][advisories] rather than opening
+an issue. See [SECURITY.md](SECURITY.md), which also records what this
+repository's history contained before it was rewritten and made public.
+
+[advisories]: https://github.com/larabail/uractor/security/advisories/new
 
 ## Attribution
 

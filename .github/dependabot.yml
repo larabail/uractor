@@ -1,0 +1,19 @@
+# The site has no application dependencies to update — no package.json, no
+# lockfile, and a gate that uses only the Python standard library. What it does
+# have is pinned GitHub Actions, and those are the one thing here that can go
+# stale without anybody noticing, or be superseded after a security advisory.
+#
+# Monthly, because three actions do not warrant a weekly pull request.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      # Matches the convention the rest of the history uses.
+      prefix: ci
+    labels:
+      - dependencies
