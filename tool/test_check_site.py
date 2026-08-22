@@ -51,6 +51,15 @@ def edit(root: Path, rel: str, old: str, new: str) -> None:
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
+# Fixtures are assembled at runtime rather than written out. A test file that
+# contains a literal key marker trips this repository's own scanner, every
+# other scanner in the ecosystem, and GitHub secret scanning — all to store a
+# string that was never a credential.
+FAKE_PEM = "-----BEGIN " + "PRIVATE KEY" + "-----\nMIIEvQ\n-----END " + "PRIVATE KEY" + "-----\n"
+FAKE_GOOGLE = "key = " + "AIza" + "B" * 35 + "\n"
+FAKE_OPENAI = "sk" + "-" + "a" * 40 + "\n"
+
+
 CASES: list[tuple[str, object, str]] = [
     (
         "an executable script is rejected",
@@ -134,18 +143,22 @@ CASES: list[tuple[str, object, str]] = [
     ),
     (
         "a committed private key is caught",
-        lambda r: (r / "public" / "leak.txt").write_text(
-            "-----BEGIN PRIVATE KEY-----\nMIIEvQ\n-----END PRIVATE KEY-----\n"),
+        lambda r: (r / "public" / "leak.txt").write_text(FAKE_PEM),
         "committed secret",
     ),
     (
         "a committed Google API key is caught",
-        lambda r: (r / "public" / "leak.txt").write_text("key = AIza" + "B" * 35 + "\n"),
+        lambda r: (r / "public" / "leak.txt").write_text(FAKE_GOOGLE),
         "committed secret",
     ),
     (
         "a committed OpenAI key is caught",
-        lambda r: (r / "public" / "leak.txt").write_text("sk-" + "a" * 40 + "\n"),
+        lambda r: (r / "public" / "leak.txt").write_text(FAKE_OPENAI),
+        "committed secret",
+    ),
+    (
+        "a secret in a Python file is caught",
+        lambda r: (r / "deploy_helper.py").write_text("TOKEN = " + repr("ghp_" + "z" * 36) + "\n"),
         "committed secret",
     ),
 ]

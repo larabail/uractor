@@ -327,7 +327,10 @@ SECRET_PATTERNS = [
      re.compile(r"""(?i)\b(api[_-]?key|secret|token|password)\b\s*[:=]\s*['"][A-Za-z0-9_\-]{16,}['"]""")),
 ]
 
-SCAN_SUFFIXES = {".html", ".css", ".js", ".json", ".txt", ".xml", ".md", ".yml", ".yaml"}
+SCAN_SUFFIXES = {
+    ".html", ".css", ".js", ".json", ".txt", ".xml", ".md",
+    ".yml", ".yaml", ".py", ".sh", ".toml", ".cfg", ".env",
+}
 SCAN_SKIP_DIRS = {".git", "node_modules"}
 
 
