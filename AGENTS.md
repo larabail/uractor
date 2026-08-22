@@ -122,10 +122,13 @@ markup came back. Do not remove that step.
   the body while explaining it. GitHub scans the whole message, so a commit that
   merely mentions it runs no workflows at all, and the pull request then sits
   with no checks and nothing to say why.
-- **Do not rename `public/profile.html`.** The name reads like a leftover, but
-  it is the URL declared in the Play Console Data safety form, and an Android
-  release was rejected when it returned 404. Renaming it does not break the
-  build, it blocks the next release. The form has to move first.
+- **Do not rename `public/profile.html`, and do not turn `cleanUrls` back on.**
+  The name reads like a leftover, but it is the URL declared in the Play
+  Console Data safety form, and an Android release was rejected when it
+  returned 404. `cleanUrls` 301s every `.html` URL to its extensionless form,
+  which leaves that declared URL redirecting rather than answering. Neither
+  breaks the build on its own — both block the next release. The form has to
+  move first.
 - The `UrActor` wordmark in the masthead is a single flex item on purpose. Split
   `Ur` and `Actor` into two children and the container's `gap` opens a space in
   the middle of the name.

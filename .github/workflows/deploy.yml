@@ -126,4 +126,19 @@ jobs:
             echo "cosmetic. Do not rename or remove public/profile.html." >&2
             exit 1
           fi
-          echo "uractor.com/profile.html is serving the account and data page."
+
+          # Deliberately without -L. The declared URL has to answer, not point
+          # somewhere that answers: Hosting's cleanUrls option 301s .html URLs
+          # to their extensionless form, which would leave the content
+          # reachable and the declaration still wrong.
+          status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+                    https://uractor.com/profile.html || true)"
+          if [ "$status" != "200" ]; then
+            echo "" >&2
+            echo "https://uractor.com/profile.html answered $status, not 200." >&2
+            echo "The Data safety form declares that exact URL, so it has to be" >&2
+            echo "the page itself and not a redirect to one. Check that" >&2
+            echo "firebase.json still has cleanUrls off." >&2
+            exit 1
+          fi
+          echo "uractor.com/profile.html is serving the account and data page (200)."

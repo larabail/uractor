@@ -481,8 +481,20 @@ def check_config() -> None:
             hosting = data.get("hosting")
             if not isinstance(hosting, dict):
                 fail(rel, "no hosting block")
-            elif hosting.get("public") != "public":
+                continue
+            if hosting.get("public") != "public":
                 fail(rel, f"hosting.public is {hosting.get('public')!r}, expected 'public'")
+            # cleanUrls looks harmless and is not. Hosting implements it by
+            # 301-ing any .html URL to its extensionless form, and
+            # /profile.html is the literal URL declared in the Play Console
+            # Data safety form. A declared URL that redirects is not a page
+            # that answers, and this site has nothing invested in clean URLs:
+            # no page links to an extensionless path.
+            if hosting.get("cleanUrls"):
+                fail(rel, "cleanUrls is on, so Hosting 301s /profile.html to "
+                          "/profile — but that exact URL is what the Play "
+                          "Console Data safety form declares, and it has to "
+                          "answer directly")
         if rel == ".firebaserc":
             if data.get("projects", {}).get("default") != "actordb-cf981":
                 fail(rel, "default project is not actordb-cf981")
