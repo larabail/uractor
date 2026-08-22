@@ -252,8 +252,7 @@ assets, and are excluded from all of the above.
 ## Security
 
 Report privately through [security advisories][advisories] rather than opening
-an issue. See [SECURITY.md](SECURITY.md), which also records what this
-repository's history contained before it was rewritten and made public.
+an issue. See [SECURITY.md](SECURITY.md) for scope and what is in it.
 
 [advisories]: https://github.com/larabail/uractor/security/advisories/new
 
@@ -262,31 +261,3 @@ repository's history contained before it was rewritten and made public.
 Film and television metadata comes from [TMDB](https://www.themoviedb.org/),
 and IMDb ratings from [OMDb](https://www.omdbapi.com/). Neither endorses
 UrActor. Both must stay credited in the end credits.
-
-## A note on this repo's history
-
-Until this rewrite, the repo held an old Firebase web app — the ancestor of the
-Flutter client. It is gone from the working tree, and the history has been
-rewritten to purge what should never have been in it:
-
-| Removed from every commit | Was in |
-| --- | --- |
-| Firebase service account key and private key | `privateKey.json` |
-| OpenAI API key | `index.html` |
-| TMDB API keys (two) | 40+ HTML and JS files |
-| Firebase Web API key | 41 files |
-| ~230 MB of scraped JSON dumps and oversized images | `movies.json`, `movie_ids_*.json`, `src/*.png` |
-
-The credential literals were replaced with `***REMOVED***` rather than dropping
-the files, so the old pages still read as they did. `privateKey.json` was
-deleted outright, being nothing but a credential. Every blob over 5 MB was
-stripped, which took the repository from 118 MB to 54 MB.
-
-**Rewriting history does not revoke anything.** The old objects existed on
-GitHub, in clones, and in any CI cache that ever fetched them. Every key listed
-above must be rotated at its source — Google Cloud for the service account and
-the Firebase Web key, the OpenAI dashboard, and TMDB — and some of them almost
-certainly still work.
-
-This is also why the working tree carries no keys at all now: the page is
-static and talks to nothing.
