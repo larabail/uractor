@@ -46,7 +46,7 @@ jobs:
       url: https://uractor.com
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Failing rather than skipping. A silent skip here leaves the domain
       # serving the previous revision while the commit that was supposed to
