@@ -5,6 +5,10 @@
 # deploying it to a throwaway Firebase preview channel. A preview that fails
 # to publish is the same signal a failed build would have been, and the one
 # that succeeds gives the reviewer a URL rather than a diff to imagine.
+#
+# The URL is posted to the pull request as a comment, which the deploy action
+# does itself given repoToken and pull-requests: write. It is repeated in the
+# run summary so the link survives the comment failing.
 name: Pull request
 
 on:
@@ -28,7 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
-    # Needed so the action can leave the preview URL on the pull request.
+    # pull-requests: write is what lets the deploy action leave the preview
+    # URL as a sticky comment on the pull request. Without it the deploy still
+    # succeeds and the link goes nowhere.
     permissions:
       contents: read
       pull-requests: write
@@ -52,12 +58,8 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Explain a skipped preview
-        if: steps.creds.outputs.present != 'true'
-        run: |
-          echo "::notice title=No preview::FIREBASE_SERVICE_ACCOUNT is not set on this repository, so no preview channel was published. The site checks above still ran."
-
       - name: Deploy to a preview channel
+        id: preview
         if: steps.creds.outputs.present == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -66,3 +68,54 @@ jobs:
           projectId: actordb-cf981
           channelId: pr-${{ github.event.number }}
           expires: 7d
+
+      # The action posts the URL to the pull request itself, updating one
+      # comment rather than adding a new one each push. This repeats it in the
+      # run summary so a preview is never stranded: if that comment ever fails
+      # — a narrowed token, a pull request from a fork — the link is still one
+      # click from the checks tab instead of buried in a log.
+      #
+      # The prompts are the things no checker in this repository can answer,
+      # which is the entire reason a human is being handed a URL.
+      - name: Record the preview URL
+        if: steps.creds.outputs.present == 'true'
+        env:
+          URL: ${{ steps.preview.outputs.details_url }}
+          EXPIRES: ${{ steps.preview.outputs.expire_time }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Preview"
+            echo ""
+            if [ -n "${URL:-}" ]; then
+              echo "<$URL>"
+              echo ""
+              echo "Expires ${EXPIRES:-in 7 days}."
+              echo ""
+              echo "Worth checking by hand, because nothing here can:"
+              echo ""
+              echo "- Below 1180px the chapter rail is hidden — does the timecode"
+              echo "  strip in the masthead still get you around?"
+              echo "- With the stylesheet disabled, does it still read as a document?"
+              echo "- Tab through it: is the focus ring visible against the black?"
+              echo "- \`/404.html\`, which nothing links to."
+            else
+              echo "The deploy reported success but returned no URL, which should"
+              echo "not happen. Check the step above before trusting this run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Note the skipped preview
+        if: steps.creds.outputs.present != 'true'
+        run: |
+          set -euo pipefail
+          echo "::notice title=No preview::FIREBASE_SERVICE_ACCOUNT is not set on this repository, so no preview channel was published. The site checks still ran."
+          {
+            echo "## Preview"
+            echo ""
+            echo "Not published — \`FIREBASE_SERVICE_ACCOUNT\` is not set on this"
+            echo "repository, so there was nothing to authenticate the deploy with."
+            echo ""
+            echo "The site checks still ran, and nothing was going to be published"
+            echo "from a pull request anyway."
+          } >> "$GITHUB_STEP_SUMMARY"

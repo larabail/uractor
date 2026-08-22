@@ -121,6 +121,12 @@ what the pull request ran.
 | `pr.yml` | every pull request | Checks, then publishes a 7-day Firebase **preview channel** and comments the URL |
 | `deploy.yml` | push to `master`, or manual | Checks, deploys to **live**, then smoke-tests `uractor.com` |
 
+The preview URL is posted to the pull request as a comment, which the deploy
+action does itself given `repoToken` and `pull-requests: write`. It updates one
+comment rather than adding another on each push. The same URL is written to the
+run summary, so a preview is never stranded if that comment fails — a narrowed
+token, or a pull request from a fork.
+
 ### What "it builds" means here
 
 There is no build step, so that question has no answer. What can still go
