@@ -8,6 +8,10 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "rewrites": [
+      { "source": "/privacy", "destination": "/privacy.html" },
+      { "source": "/profile", "destination": "/profile.html" }
+    ],
     "headers": [
       {
         "source": "**/*.@(css|js|png|jpg|jpeg|svg|webp|ico|woff2)",

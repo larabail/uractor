@@ -94,9 +94,36 @@ That last one is the least obvious and cost a preview deploy to find. Hosting
 implements `cleanUrls` by 301-ing every `.html` URL to its extensionless form,
 so with it on, `https://uractor.com/profile.html` answered `301 → /profile`.
 The content was reachable and the declared URL still did not answer, which is
-the same class of problem as the 404 that started this. The site links to no
-extensionless path, so nothing was lost by turning it off, and `deploy.yml`
-now checks the status code without following redirects.
+the same class of problem as the 404 that started this. `deploy.yml` now checks
+the status code without following redirects.
+
+### The pretty URLs, and why they are rewrites
+
+`/privacy` and `/profile` both work, and neither is a redirect. They are
+**rewrites**, which is the distinction the whole arrangement turns on:
+
+| Approach | `/profile` | `/profile.html` | Declared URL survives |
+| --- | --- | --- | --- |
+| `redirects` | 200 | **301 → /profile** | ❌ |
+| `cleanUrls: true` | 200 | **301 → /profile** | ❌ |
+| `rewrites` | 200 | 200 | ✅ |
+
+A rewrite serves the file at the pretty path with the URL unchanged, so both
+spellings answer `200` and nothing points anywhere. A redirect on the `.html`
+form is the same failure as the 404: reachable content, wrong declaration.
+
+This was measured rather than assumed. Against the Hosting emulator, the
+rewrite config answers `200` with `num_redirects=0` on all four URLs; a config
+using `redirects` instead answers `301 Location: /privacy` on `/privacy.html`,
+which is exactly the URL Play reads.
+
+So `check_site.py` asserts the rewrites are present and point at the right
+file, **and rejects any `redirects` entry touching either spelling** of either
+page — the one mistake that looks like an improvement. `deploy.yml` fetches
+both pretty URLs without `-L` and requires `200`.
+
+If a page ever should move to its extensionless URL for real, the order is the
+same as always: **the Console form moves first**, then the file.
 
 What the page claims about the app comes from the app's own
 `lib/popups/settings_pop_up.dart` and nowhere else. If that flow changes, this
@@ -168,7 +195,7 @@ tool/
 AGENTS.md         the working agreement
 LICENSE           source-available, not open source
 SECURITY.md       how to report, and what the history contained
-firebase.json     hosting config (cleanUrls off — see above)
+firebase.json     hosting config (cleanUrls off, pretty URLs by rewrite)
 .firebaserc       Firebase project (actordb-cf981)
 ```
 
@@ -258,8 +285,9 @@ domain unnoticed:
 - **every `target="_blank"` carries `rel="noopener"` and announces itself** —
   see below
 - the stylesheet's braces balance and every `var(--token)` is defined
-- `firebase.json` still points at `public/`, still has `cleanUrls` off, and
-  `.firebaserc` still names `actordb-cf981`
+- `firebase.json` still points at `public/`, still has `cleanUrls` off, still
+  **rewrites** `/privacy` and `/profile` to their pages, and **redirects
+  neither spelling** of either; `.firebaserc` still names `actordb-cf981`
 - **nothing that looks like a credential** has been committed — private key
   blocks, service account JSON, `AIza…`, `sk-…`, `ghp_…`, `AKIA…`
 
@@ -267,7 +295,7 @@ It depends on nothing outside the Python standard library. There is no
 install step to fail, no lockfile to drift, and no dependency that can
 quietly change what a green build means.
 
-`tool/test_check_site.py` breaks the site forty-seven different ways and
+`tool/test_check_site.py` breaks the site fifty-three different ways and
 asserts each one is caught, because a gate that only ever passes is
 indistinguishable from no gate. Two of those cases drop a bare, metadata-less
 page into a copy of the tree — the only way to prove that the metadata and

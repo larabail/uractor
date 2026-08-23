@@ -171,3 +171,23 @@ jobs:
             exit 1
           fi
           echo "uractor.com/privacy.html is serving the privacy policy (200)."
+
+          # /privacy and /profile are served by rewrites, so they answer 200
+          # with the URL unchanged rather than redirecting to the .html file.
+          # Checked without -L for the same reason as above: if either ever
+          # starts redirecting, cleanUrls or a redirects entry has crept back,
+          # and the .html URLs Play declares are the next thing to break.
+          for path in /privacy /profile; do
+            status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+                      "https://uractor.com$path" || true)"
+            if [ "$status" != "200" ]; then
+              echo "" >&2
+              echo "https://uractor.com$path answered $status, not 200." >&2
+              echo "It is served by a rewrite in firebase.json, which returns" >&2
+              echo "the page itself rather than pointing at it. A 301 here" >&2
+              echo "means cleanUrls or a redirects entry has come back; a 404" >&2
+              echo "means the rewrite is gone." >&2
+              exit 1
+            fi
+            echo "uractor.com$path is serving (200)."
+          done
