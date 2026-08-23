@@ -79,10 +79,11 @@ jobs:
       # propagation is quick but not instant, so this retries before giving
       # up, and looks for strings each page cannot render without.
       #
-      # profile.html is fetched by its exact URL as well as by content,
-      # because that URL is declared in the Play Console Data safety form and
-      # an Android release was rejected when it returned 404. A deploy that
-      # quietly stopped serving it would block a release weeks later, with
+      # profile.html and privacy.html are each fetched by their exact URL as
+      # well as by content, because both are declared in the Play Console —
+      # one in the Data safety form, one in the privacy policy field — and
+      # each was rejected once for returning 404. A deploy that quietly
+      # stopped serving either would block a release weeks later, with
       # nothing here to say why.
       - name: Smoke test uractor.com
         run: |
@@ -142,3 +143,31 @@ jobs:
             exit 1
           fi
           echo "uractor.com/profile.html is serving the account and data page (200)."
+
+          # The privacy policy is the second URL declared in the Play Console,
+          # and its returning 404 is what invalidated the policy declaration.
+          # Checked for content as well as for status, because a page that
+          # answers 200 while no longer disclosing a third party it once named
+          # is a policy that is wrong rather than merely missing.
+          if ! serves https://uractor.com/privacy.html 'OpenAI' 'mailto:'; then
+            echo "" >&2
+            echo "https://uractor.com/privacy.html is not serving the privacy" >&2
+            echo "policy. That URL is declared in the Play Console privacy" >&2
+            echo "policy field, and Google rejected the listing once already" >&2
+            echo "because it returned 404 — so this blocks a release rather" >&2
+            echo "than being cosmetic. Do not rename or remove" >&2
+            echo "public/privacy.html." >&2
+            exit 1
+          fi
+
+          status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+                    https://uractor.com/privacy.html || true)"
+          if [ "$status" != "200" ]; then
+            echo "" >&2
+            echo "https://uractor.com/privacy.html answered $status, not 200." >&2
+            echo "Play reads that exact URL, so it has to be the policy itself" >&2
+            echo "and not a redirect to one. Check that firebase.json still" >&2
+            echo "has cleanUrls off." >&2
+            exit 1
+          fi
+          echo "uractor.com/privacy.html is serving the privacy policy (200)."

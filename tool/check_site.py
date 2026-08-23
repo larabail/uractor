@@ -15,6 +15,14 @@ that needs no app, the address in readable text, the statement that deletion
 is final, and a link to it from the homepage — are asserted rather than
 trusted to survive editing.
 
+`privacy.html` is the second page under that kind of contract, for the same
+reason and at the same cost: the Play Console privacy policy field declares
+its exact URL, and a release was rejected once because it answered 404. It is
+also the only place the app's third-party disclosures are written down, so
+the processors it names are asserted too — a tidy-up that quietly drops the
+paragraph about watch history going to OpenAI turns an accurate policy into
+an inaccurate one, and nothing else here would notice.
+
 Those are the things this checks. It deliberately depends on nothing outside
 the standard library, so it runs identically on a laptop and on a runner and
 cannot be broken by a dependency it did not pin.
@@ -39,17 +47,38 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 
+SITE = "https://uractor.com/"
+
 # The account and data page. Its filename is fixed by something outside this
 # repository: it is the URL already declared in the Play Console Data safety
 # form, and Google rejected an Android release when that URL returned 404.
 # Renaming the file does not break this build, it breaks the store listing —
 # which is exactly why the name is written down here rather than inferred.
 ACCOUNT_PAGE = "profile.html"
+
+# The privacy policy, under the same kind of contract and broken the same
+# way: the Play Console privacy policy field declares this exact URL, and a
+# release was rejected because it 404ed. Play also requires the policy to be
+# reachable, so it cannot be quietly unpublished either.
+PRIVACY_PAGE = "privacy.html"
+
 ACCOUNT_EMAIL = "larabailen.usa@gmail.com"
+
+# Both pages are named in the Play Console, so both have to exist. A missing
+# file would otherwise only surface as a confusing sitemap error.
+DECLARED_PAGES = (ACCOUNT_PAGE, PRIVACY_PAGE)
 
 # Deletion has to be described as final. Accept the ways a human would
 # reasonably write that, and nothing looser.
 PERMANENCE_PHRASES = ("cannot be undone", "can not be undone", "can't be undone")
+
+# Every third party the app hands data to has to stay named in the policy.
+# This does not prove the list is complete — nothing here can see the app —
+# but it does stop an existing disclosure from being edited away, which is
+# the realistic failure. OpenAI is the one that matters most: the app sends
+# the titles a user has marked as seen when it generates recommendations,
+# and a policy that stops saying so is wrong rather than merely terse.
+PRIVACY_PROCESSORS = ("Firebase", "TMDB", "OMDb", "OpenAI")
 
 VOID = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -242,45 +271,56 @@ def check_structured_data(name: str, doc: Doc) -> None:
                 fail(name, f"JSON-LD is missing {key}")
 
 
-REQUIRED_META = {
-    "index.html": [
-        ("name", "description"),
-        ("property", "og:title"),
-        ("property", "og:description"),
-        ("property", "og:image"),
-        ("property", "og:url"),
-        ("name", "theme-color"),
-    ],
-    ACCOUNT_PAGE: [
-        ("name", "description"),
-        ("property", "og:title"),
-        ("property", "og:description"),
-        ("property", "og:image"),
-        ("property", "og:url"),
-        ("name", "theme-color"),
-    ],
+# What every indexable page carries. The default is the strict list rather
+# than an empty one on purpose: keying this by filename meant a page added
+# later was not "checked and passing", it was silently unchecked, which is a
+# worse outcome than a red build the day it lands.
+STANDARD_META = [
+    ("name", "description"),
+    ("property", "og:title"),
+    ("property", "og:description"),
+    ("property", "og:image"),
+    ("property", "og:url"),
+    ("name", "theme-color"),
+]
+
+# The 404 is the one page that is not a destination. It is served in place of
+# whatever was missed, so it has no canonical URL of its own and nothing to
+# share to — what it needs instead is to stay out of the index.
+META_EXCEPTIONS = {
     "404.html": [
         ("name", "robots"),
         ("name", "theme-color"),
     ],
 }
 
-# Every page that is meant to be indexed states where it really lives. The
-# 404 is absent on purpose: it is served under whatever path was missed.
-CANONICAL = {
-    "index.html": "https://uractor.com/",
-    ACCOUNT_PAGE: f"https://uractor.com/{ACCOUNT_PAGE}",
-}
+NO_CANONICAL = {"404.html"}
+
+
+def required_meta(name: str) -> list[tuple[str, str]]:
+    return META_EXCEPTIONS.get(name, STANDARD_META)
+
+
+def canonical_for(name: str) -> str | None:
+    """Where a page says it really lives.
+
+    The homepage canonicalises to the bare origin and every other page to its
+    filename. Getting that backwards is silent — the gate would pass on each
+    page while pointing the whole site at one URL.
+    """
+    if name in NO_CANONICAL:
+        return None
+    return SITE if name == "index.html" else SITE + name
 
 
 def check_meta(name: str, doc: Doc) -> None:
     present = {(k, v) for m in doc.metas for k, v in m.items()
                if k in ("name", "property") and v}
-    for attr, value in REQUIRED_META.get(name, []):
+    for attr, value in required_meta(name):
         if (attr, value) not in present:
             fail(name, f"missing <meta {attr}=\"{value}\">")
 
-    expected = CANONICAL.get(name)
+    expected = canonical_for(name)
     if expected:
         declared = [(tag.get("href") or "").strip() for tag in doc.link_tags
                     if (tag.get("rel") or "").strip().lower() == "canonical"]
@@ -294,11 +334,10 @@ def check_meta(name: str, doc: Doc) -> None:
         if meta.get("property") != "og:image":
             continue
         content = (meta.get("content") or "").strip()
-        prefix = "https://uractor.com/"
-        if not content.startswith(prefix):
-            fail(name, f"og:image {content!r} is not an absolute https://uractor.com/ URL")
+        if not content.startswith(SITE):
+            fail(name, f"og:image {content!r} is not an absolute {SITE} URL")
             continue
-        target = PUBLIC / content[len(prefix):]
+        target = PUBLIC / content[len(SITE):]
         if not target.exists():
             fail(name, f"og:image points at {content} which does not exist in public/")
 
@@ -350,17 +389,91 @@ def check_account_deletion(name: str, doc: Doc) -> None:
         fail(name, "is marked noindex — the deletion route has to stay findable")
 
 
-def check_discoverability(docs: dict[str, Doc]) -> None:
-    """Play asks that the deletion route be readily discoverable, and an
-    orphan page is poor practice whoever is asking. The homepage links to
-    it, so that the page is reachable by reading rather than by knowing."""
-    index = docs.get("index.html")
-    if index is None or ACCOUNT_PAGE not in docs:
+def check_privacy_policy(name: str, doc: Doc) -> None:
+    """The privacy policy has the same shape of contract as the account page,
+    and one obligation of its own.
+
+    Play requires a reachable policy that comprehensively discloses what the
+    app does with user data, and the URL it declares is this exact file. So
+    the page has to answer, has to stay indexable, and has to keep a contact
+    route for the access and deletion requests it promises.
+
+    The disclosure assertion is the one that earns its keep. The app sends
+    the titles a user has marked as seen to OpenAI when it generates
+    recommendations, which is the kind of paragraph a later edit tightening
+    the prose would happily delete. Nothing else in this repository can see
+    the app, so the most this can do is refuse to let a disclosure that was
+    once written down disappear silently — which is exactly the failure that
+    turns a correct policy into a false statement.
+    """
+    if name != PRIVACY_PAGE:
         return
-    wanted = f"/{ACCOUNT_PAGE}"
-    if not any(href.strip().split("?")[0] == wanted for href in index.links):
-        fail("index.html", f"does not link to {wanted} — the account and data "
-                           "page has to be reachable from the homepage")
+
+    text = doc.text()
+
+    mailto = [a for a in doc.anchors
+              if (a["attrs"].get("href") or "").strip().lower().startswith("mailto:")]
+    if not any(ACCOUNT_EMAIL in (a["attrs"].get("href") or "") for a in mailto):
+        fail(name, f"no mailto: link to {ACCOUNT_EMAIL} — the policy promises "
+                   "access, correction and deletion on request, so it has to "
+                   "carry the address those requests go to")
+
+    if ACCOUNT_EMAIL not in text:
+        fail(name, f"{ACCOUNT_EMAIL} appears only inside an href — show it as "
+                   "text as well, so it can be read and copied without a mail "
+                   "client configured")
+
+    for processor in PRIVACY_PROCESSORS:
+        if processor.lower() not in text.lower():
+            fail(name, f"no longer names {processor} — every third party the "
+                       "app hands data to has to stay disclosed, and dropping "
+                       "one makes the policy false rather than merely shorter")
+
+    if "last updated" not in text.lower():
+        fail(name, "carries no 'last updated' date — a policy that cannot be "
+                   "dated cannot be shown to have covered a given release")
+
+    if not any((a["attrs"].get("href") or "").strip().split("?")[0] == f"/{ACCOUNT_PAGE}"
+               for a in doc.anchors):
+        fail(name, f"does not link to /{ACCOUNT_PAGE} — the policy describes "
+                   "deletion, so it has to reach the page that performs it")
+
+    robots = " ".join((m.get("content") or "") for m in doc.metas
+                      if (m.get("name") or "").lower() == "robots")
+    if "noindex" in robots.lower():
+        fail(name, "is marked noindex — the privacy policy has to stay findable")
+
+
+def check_declared_pages() -> None:
+    """Both pages named in the Play Console have to exist at their exact
+    filenames. Without this, deleting one surfaces only as a sitemap entry
+    pointing nowhere, which describes the symptom and not the consequence."""
+    for page in DECLARED_PAGES:
+        if not (PUBLIC / page).exists():
+            fail(f"public/{page}", "is missing — that exact URL is declared in "
+                                   "the Play Console, and an Android release "
+                                   "was rejected once already because it "
+                                   "returned 404")
+
+
+# Neither page is any use if it can only be found by knowing the URL. Play
+# asks that both be readily discoverable, and an orphan page is poor practice
+# whoever is asking.
+LINKED_FROM_HOMEPAGE = (ACCOUNT_PAGE, PRIVACY_PAGE)
+
+
+def check_discoverability(docs: dict[str, Doc]) -> None:
+    index = docs.get("index.html")
+    if index is None:
+        return
+    for page in LINKED_FROM_HOMEPAGE:
+        if page not in docs:
+            continue
+        wanted = f"/{page}"
+        if not any(href.strip().split("?")[0] == wanted for href in index.links):
+            fail("index.html", f"does not link to {wanted} — that page has to "
+                               "be reachable from the homepage by reading "
+                               "rather than by knowing the URL")
 
 
 # The 404 is deliberately absent from the sitemap: it is served in place of
@@ -575,7 +688,9 @@ def main(argv: list[str] | None = None) -> int:
         check_local_targets(name, doc)
         check_anchors(name, doc, raw)
         check_account_deletion(name, doc)
+        check_privacy_policy(name, doc)
 
+    check_declared_pages()
     check_discoverability(docs)
     check_sitemap()
 
@@ -595,8 +710,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"OK — {checked} pass structure, headings, alt text, metadata,")
     print("     zero-JavaScript, structured data, local targets, anchors,")
     print("     new-tab link safety, stylesheet integrity, hosting config,")
-    print("     sitemap coverage, the account deletion contract")
-    print("     and secret scanning.")
+    print("     sitemap coverage, the account deletion contract,")
+    print("     the privacy policy's disclosures and secret scanning.")
     return 0
 
 
