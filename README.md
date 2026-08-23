@@ -2,10 +2,10 @@
 
 The site for [UrActor](https://github.com/larabail/UrActorAPP) — a landing page
 that says what the app is and points at the two places you might actually want
-to go, and an account and data page that says how to delete your account and
-everything in it.
+to go, an account and data page that says how to delete your account and
+everything in it, and the privacy policy.
 
-It is deliberately small. No build step, no framework, no JavaScript. Four
+It is deliberately small. No build step, no framework, no JavaScript. Five
 files and a folder of images.
 
 ## The design — "The Reel"
@@ -27,6 +27,10 @@ should not look like every other dark SaaS landing page.
 Every page is built from the same furniture. `profile.html` is the plainest of
 them — a numbered procedure where the landing page has a shot list — and adds
 only what prose with real lists and a readable email address needed.
+`privacy.html` is the longest, and reuses that same furniture rather than
+inventing a document style: chapters for the sections, a shot list for what is
+collected, and the bordered `.wire` list for naming each third party against
+what it receives.
 
 ### The rule underneath it
 
@@ -98,12 +102,56 @@ What the page claims about the app comes from the app's own
 `lib/popups/settings_pop_up.dart` and nowhere else. If that flow changes, this
 page is wrong until it is changed here too.
 
+## The privacy policy
+
+`public/privacy.html` is the second page under a Play contract, and it broke
+the same way: the Console's **privacy policy** field declares
+`https://uractor.com/privacy.html`, that URL returned 404, and the listing was
+rejected for not linking to a valid policy. As with `profile.html`, the
+filename is fixed outside this repository — the form has to move before the
+file can.
+
+Answering is only half of it. Play grades the policy on whether it
+comprehensively discloses what the app does with user data, so the content is
+asserted too:
+
+- every third party the app hands data to stays **named** — `Firebase`, `TMDB`,
+  `OMDb` and `OpenAI`
+- a `mailto:` route plus the address in readable text, since the policy
+  promises access, correction and deletion on request
+- a **last updated** date, because a policy that cannot be dated cannot be
+  shown to have covered a given release
+- a link onward to `/profile.html`, which is where deletion actually happens
+- not `noindex`, listed in `sitemap.xml`, linked from the homepage
+
+**The disclosure that is easiest to lose is the OpenAI one.** Generating
+recommendations sends the titles of everything a user has marked as seen to
+OpenAI — `lib/list_result.dart:485` posts them to `api.openai.com`, and the
+production release workflow injects a real key, so the `_openAiApiKey.isEmpty`
+early return above it does not fire in shipped builds. No account identifier
+goes with them, but the watch history does. A later edit tightening the prose
+could delete that paragraph without anything looking wrong, which is why
+`check_site.py` fails the build if the page stops naming any of the four, and
+why `deploy.yml` greps the live page for `OpenAI` rather than only checking its
+status code.
+
+Nothing here can see the app, so this cannot prove the list is *complete* — only
+that a disclosure once written down does not vanish quietly. Adding an SDK to
+the app still means editing this page by hand.
+
+Two things this repository cannot fix, both noted here so they are not
+rediscovered: the Play **Data safety form** has to declare the OpenAI transfer
+as well, since a policy disclosing more than the form does is its own mismatch;
+and Play requires a privacy policy link **inside the app**, which is an app-repo
+change.
+
 ## What is here
 
 ```
 public/
   index.html      the landing page
   profile.html    account and data — how to delete an account, and what goes
+  privacy.html    the privacy policy — what is held, who sees it, where it goes
   404.html        "reel missing", same styling
   styles.css      all of the styling
   robots.txt
@@ -191,7 +239,9 @@ domain unnoticed:
 - the JSON-LD on every page parses, and the homepage's is still a
   `SoftwareApplication`
 - required metadata is present on each page, each canonical URL points at the
-  page carrying it, and the 404 is `noindex`
+  page carrying it, and the 404 is `noindex`. Both rules **default to the strict
+  list**, so a page added later is guarded from the day it lands rather than
+  silently unchecked
 - every root-relative `href`/`src`, and every absolute `og:image`, resolves to a
   real file in `public/`
 - every in-page `#anchor` has a matching `id`
@@ -200,6 +250,11 @@ domain unnoticed:
 - **the account and data page still keeps its contract with Google Play** — the
   email route, the readable address, the statement that deletion is final, and
   a link to it from the homepage. See above
+- **the privacy policy still names every third party it disclosed** — `Firebase`,
+  `TMDB`, `OMDb` and `OpenAI` — and keeps its contact route, its date and its
+  link to the deletion page. See above
+- **both pages Play declares by URL still exist**, so removing one fails here
+  and not in a store review
 - **every `target="_blank"` carries `rel="noopener"` and announces itself** —
   see below
 - the stylesheet's braces balance and every `var(--token)` is defined
@@ -212,9 +267,11 @@ It depends on nothing outside the Python standard library. There is no
 install step to fail, no lockfile to drift, and no dependency that can
 quietly change what a green build means.
 
-`tool/test_check_site.py` breaks the site thirty-four different ways and
+`tool/test_check_site.py` breaks the site forty-seven different ways and
 asserts each one is caught, because a gate that only ever passes is
-indistinguishable from no gate. Run both locally:
+indistinguishable from no gate. Two of those cases drop a bare, metadata-less
+page into a copy of the tree — the only way to prove that the metadata and
+canonical rules really do guard a page nobody has added yet. Run both locally:
 
 ```bash
 python3 tool/check_site.py
@@ -240,10 +297,11 @@ the accessibility half — a tab appearing unannounced is disorienting for anyon
 not watching the whole viewport, which is every screen reader user. `.vh` is
 visually hidden and read aloud.
 
-In-page anchors, the link back to `/` and the link to `/profile.html` stay in
-the same tab; nothing is being left behind. The `mailto:` links on the account
-and data page hand off to a mail client rather than opening a tab, so they take
-neither half of the convention either.
+In-page anchors, the link back to `/` and the links to `/profile.html` and
+`/privacy.html` stay in the same tab; nothing is being left behind. The
+`mailto:` links on the account and data page and in the privacy policy hand off
+to a mail client rather than opening a tab, so they take neither half of the
+convention either.
 
 ### Deliberately not checked
 
@@ -289,10 +347,14 @@ which is exactly why `deploy.yml` ends by fetching `https://uractor.com/` and
 asserting this revision's markup came back. Without it, repointing the default
 site would leave deploys passing while the domain served something else.
 
-It fetches `https://uractor.com/profile.html` in the same step, because that
-URL is declared in the Play Console Data safety form and its returning 404 is
-what blocked an Android release in the first place. A deploy that stopped
-serving it should fail here, not in a store review weeks later.
+It fetches `https://uractor.com/profile.html` and
+`https://uractor.com/privacy.html` in the same step, because those two URLs are
+declared in the Play Console — one in the Data safety form, one in the privacy
+policy field — and each returning 404 is what blocked a release in the first
+place. A deploy that stopped serving either should fail here, not in a store
+review weeks later. The privacy policy is checked for the word `OpenAI` as well
+as for its status code, since a policy that answers 200 while no longer
+disclosing a third party is wrong rather than merely missing.
 
 ## Previewing
 

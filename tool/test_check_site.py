@@ -269,6 +269,105 @@ CASES: list[tuple[str, object, str]] = [
         lambda r: edit(r, "firebase.json", '"cleanUrls": false', '"cleanUrls": true'),
         "301s /profile.html",
     ),
+
+    # ------------------------------------------------------------------
+    # The privacy policy. Play declares this URL too, and rejected a
+    # release when it 404ed. Beyond answering, the page is the only place
+    # the app's third-party disclosures are written down — so the cases
+    # below cover both halves: that it stays reachable, and that it keeps
+    # saying what the app actually does.
+    # ------------------------------------------------------------------
+    (
+        "a deleted privacy policy is caught",
+        lambda r: (r / "public" / "privacy.html").unlink(),
+        "is missing",
+    ),
+    (
+        "a privacy policy that stops naming OpenAI is caught",
+        lambda r: edit_all(r, "public/privacy.html", "OpenAI", "a recommendation provider"),
+        "no longer names OpenAI",
+    ),
+    (
+        "a privacy policy that stops naming TMDB is caught",
+        lambda r: edit_all(r, "public/privacy.html", "TMDB", "a metadata provider"),
+        "no longer names TMDB",
+    ),
+    (
+        "a privacy policy with no contact route is caught",
+        lambda r: edit_all(r, "public/privacy.html", 'href="mailto:',
+                           'href="https://example.invalid/?to='),
+        "the address those requests go to",
+    ),
+    (
+        "a privacy policy that only hides the address in a link is caught",
+        lambda r: (
+            edit_all(r, "public/privacy.html", ">larabailen.usa@gmail.com</a>", ">Email us</a>"),
+            edit(r, "public/privacy.html",
+                 "Lara Bailen Boluda · larabailen.usa@gmail.com · Last updated",
+                 "Lara Bailen Boluda · Last updated"),
+        ),
+        "appears only inside an href",
+    ),
+    (
+        "an undated privacy policy is caught",
+        lambda r: edit_all(r, "public/privacy.html", "Last updated", "Revised"),
+        "carries no 'last updated' date",
+    ),
+    (
+        "a privacy policy that no longer reaches the deletion page is caught",
+        lambda r: edit_all(r, "public/privacy.html", 'href="/profile.html"', 'href="/"'),
+        "does not link to /profile.html",
+    ),
+    (
+        "a privacy policy hidden from search is caught",
+        lambda r: edit(r, "public/privacy.html", '<meta name="theme-color"',
+                       '<meta name="robots" content="noindex">\n<meta name="theme-color"'),
+        "has to stay findable",
+    ),
+    (
+        "a privacy policy the homepage no longer links to is caught",
+        lambda r: edit(r, "public/index.html",
+                       '<a href="/privacy.html">Privacy policy</a>',
+                       "Privacy policy"),
+        "does not link to /privacy.html",
+    ),
+    (
+        "a privacy policy canonicalised to the wrong URL is caught",
+        lambda r: edit(r, "public/privacy.html",
+                       '<link rel="canonical" href="https://uractor.com/privacy.html">',
+                       '<link rel="canonical" href="https://uractor.com/">'),
+        "no <link rel=canonical> pointing at https://uractor.com/privacy.html",
+    ),
+    (
+        "a privacy policy missing from the sitemap is caught",
+        lambda r: edit(r, "public/sitemap.xml",
+                       "  <url>\n"
+                       "    <loc>https://uractor.com/privacy.html</loc>\n"
+                       "    <changefreq>yearly</changefreq>\n"
+                       "    <priority>0.5</priority>\n"
+                       "  </url>\n",
+                       ""),
+        "is not listed",
+    ),
+
+    # The metadata and canonical rules default to the strict list rather
+    # than to an empty one, so a page added later is guarded from the day
+    # it lands. That is invisible on the pages that already exist — this
+    # is the case that proves it, and it would have passed the old gate.
+    (
+        "a new page carrying no metadata at all is caught",
+        lambda r: (r / "public" / "new.html").write_text(
+            "<!doctype html><html lang=en><head><title>x</title></head>"
+            "<body><h1>x</h1></body></html>", encoding="utf-8"),
+        'missing <meta name="description">',
+    ),
+    (
+        "a new page canonicalised nowhere is caught",
+        lambda r: (r / "public" / "new.html").write_text(
+            "<!doctype html><html lang=en><head><title>x</title></head>"
+            "<body><h1>x</h1></body></html>", encoding="utf-8"),
+        "no <link rel=canonical> pointing at https://uractor.com/new.html",
+    ),
 ]
 
 
