@@ -601,16 +601,85 @@ def check_config() -> None:
             # 301-ing any .html URL to its extensionless form, and
             # /profile.html is the literal URL declared in the Play Console
             # Data safety form. A declared URL that redirects is not a page
-            # that answers, and this site has nothing invested in clean URLs:
-            # no page links to an extensionless path.
+            # that answers.
+            #
+            # The pretty URL is still available, just not that way: a rewrite
+            # serves the same file at /profile with a 200 and leaves
+            # /profile.html answering directly. See check_extensionless below.
             if hosting.get("cleanUrls"):
                 fail(rel, "cleanUrls is on, so Hosting 301s /profile.html to "
                           "/profile — but that exact URL is what the Play "
                           "Console Data safety form declares, and it has to "
-                          "answer directly")
+                          "answer directly. Use a rewrite instead: it serves "
+                          "the same file at /profile with a 200 and leaves "
+                          "/profile.html alone")
+            check_extensionless(rel, hosting)
         if rel == ".firebaserc":
             if data.get("projects", {}).get("default") != "actordb-cf981":
                 fail(rel, "default project is not actordb-cf981")
+
+
+# The extensionless twin of each page Play declares by URL. Both spellings
+# answer 200: the .html one because the file is there, the bare one because
+# of a rewrite.
+EXTENSIONLESS = {
+    "/privacy": PRIVACY_PAGE,
+    "/profile": ACCOUNT_PAGE,
+}
+
+
+def check_extensionless(rel: str, hosting: dict) -> None:
+    """Both spellings of each declared page have to answer, and neither may
+    redirect to the other.
+
+    This is the one place where the safe and the unsafe way to get a pretty
+    URL look identical in intent and behave completely differently:
+
+      rewrite   /privacy      serves privacy.html, 200, URL unchanged
+      redirect  /privacy.html 301s away — and that is the URL Play reads
+
+    A redirect on the declared URL is the same failure as the 404 that
+    started all of this: the content is reachable and the declaration is
+    still wrong. So the rewrites are asserted present and pointing at the
+    right file, and any redirect touching either spelling is rejected
+    outright rather than left to be discovered in a store review.
+    """
+    rewrites = hosting.get("rewrites") or []
+    if not isinstance(rewrites, list):
+        fail(rel, "hosting.rewrites is not a list")
+        return
+
+    mapped = {r.get("source"): r.get("destination")
+              for r in rewrites if isinstance(r, dict)}
+
+    for source, page in EXTENSIONLESS.items():
+        want = f"/{page}"
+        if source not in mapped:
+            fail(rel, f"no rewrite for {source} — it is advertised as a URL "
+                      f"that works, so it has to be served rather than 404")
+        elif mapped[source] != want:
+            fail(rel, f"rewrite for {source} points at {mapped[source]!r}, "
+                      f"expected {want!r}")
+        elif not (PUBLIC / page).exists():
+            fail(rel, f"rewrite for {source} points at {want}, which does not "
+                      f"exist in public/")
+
+    redirects = hosting.get("redirects") or []
+    if not isinstance(redirects, list):
+        fail(rel, "hosting.redirects is not a list")
+        return
+
+    guarded = set(EXTENSIONLESS) | {f"/{p}" for p in EXTENSIONLESS.values()}
+    for entry in redirects:
+        if not isinstance(entry, dict):
+            continue
+        source = entry.get("source")
+        if source in guarded:
+            fail(rel, f"redirects {source} — but both spellings of a page Play "
+                      "declares have to answer 200 themselves. A redirect on "
+                      "the declared URL is the same failure as a 404: the "
+                      "content is reachable and the declaration is still "
+                      "wrong. Use a rewrite")
 
 
 # Patterns for things that must never come back. This repository shipped a

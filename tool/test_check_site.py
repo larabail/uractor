@@ -368,6 +368,65 @@ CASES: list[tuple[str, object, str]] = [
             "<body><h1>x</h1></body></html>", encoding="utf-8"),
         "no <link rel=canonical> pointing at https://uractor.com/new.html",
     ),
+
+    # ------------------------------------------------------------------
+    # Extensionless URLs. /privacy and /profile answer through rewrites,
+    # which keep the declared .html URLs answering 200 themselves. The
+    # cases below cover both ways that arrangement can be broken: losing
+    # the rewrite, and "improving" it into a redirect.
+    # ------------------------------------------------------------------
+    (
+        "a missing rewrite for /privacy is caught",
+        lambda r: edit(r, "firebase.json",
+                       '      { "source": "/privacy", "destination": "/privacy.html" },\n',
+                       ""),
+        "no rewrite for /privacy",
+    ),
+    (
+        "a missing rewrite for /profile is caught",
+        lambda r: edit(r, "firebase.json",
+                       '      { "source": "/privacy", "destination": "/privacy.html" },\n'
+                       '      { "source": "/profile", "destination": "/profile.html" }\n',
+                       '      { "source": "/privacy", "destination": "/privacy.html" }\n'),
+        "no rewrite for /profile",
+    ),
+    (
+        "a rewrite pointing at the wrong page is caught",
+        lambda r: edit(r, "firebase.json",
+                       '{ "source": "/privacy", "destination": "/privacy.html" }',
+                       '{ "source": "/privacy", "destination": "/index.html" }'),
+        "expected '/privacy.html'",
+    ),
+    (
+        "redirecting the declared privacy URL away is caught",
+        lambda r: edit(r, "firebase.json",
+                       '    "rewrites": [',
+                       '    "redirects": [\n'
+                       '      { "source": "/privacy.html", "destination": "/privacy", "type": 301 }\n'
+                       '    ],\n'
+                       '    "rewrites": ['),
+        "redirects /privacy.html",
+    ),
+    (
+        "redirecting the declared account URL away is caught",
+        lambda r: edit(r, "firebase.json",
+                       '    "rewrites": [',
+                       '    "redirects": [\n'
+                       '      { "source": "/profile.html", "destination": "/profile", "type": 301 }\n'
+                       '    ],\n'
+                       '    "rewrites": ['),
+        "redirects /profile.html",
+    ),
+    (
+        "redirecting the extensionless URL away is caught",
+        lambda r: edit(r, "firebase.json",
+                       '    "rewrites": [',
+                       '    "redirects": [\n'
+                       '      { "source": "/privacy", "destination": "/privacy.html", "type": 301 }\n'
+                       '    ],\n'
+                       '    "rewrites": ['),
+        "redirects /privacy",
+    ),
 ]
 
 
